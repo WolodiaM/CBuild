@@ -595,10 +595,23 @@ invalid:
 	if(idx != NULL) *idx = ret;
 	return false;
 }
-char* cbuild_sv_to_cstr(cbuild_allocator_t a, cbuild_sv_t sv) {
-	char* buff = a.malloc(&a, sv.size + 1);
-	cbuild_assert(buff != NULL, "Allocation failed.\n");
+CBUILDDEF const char* cbuild_sv_to_cstr_base(char* buff, cbuild_sv_t sv) {
 	memcpy(buff, sv.data, sv.size);
 	buff[sv.size] = 0;
 	return buff;
+}
+CBUILDDEF const char* cbuild_sv_to_cstr(cbuild_sv_t sv) {
+	char* buff = malloc(sv.size + 1);
+	cbuild_assert(buff != NULL, "Allocation failed.\n");
+	return cbuild_sv_to_cstr_base(buff, sv);
+}
+CBUILDDEF const char* cbuild_sv_to_temp_cstr(cbuild_sv_t sv) {
+	char* buff = cbuild_temp_malloc(sv.size + 1);
+	cbuild_assert(buff != NULL, "Allocation failed.\n");
+	return cbuild_sv_to_cstr_base(buff, sv);
+}
+CBUILDDEF const char* cbuild_sv_to_arena_cstr(cbuild_sv_t sv, cbuild_arena_t* arena) {
+	char* buff = cbuild_arena_malloc(arena, sv.size + 1);
+	cbuild_assert(buff != NULL, "Allocation failed.\n");
+	return cbuild_sv_to_cstr_base(buff, sv);
 }

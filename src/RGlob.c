@@ -98,6 +98,9 @@ CBUILDDEF bool cbuild_glob_compile_opt(cbuild_glob_t* glob, const char* pattern,
 	if (state == PARSE_ASTERISK) {
 		cbuild_sb_append_cstr(&regex, "[^/]*");
 	}
+	if (state == PARSE_DOUBLE_ASTERISK) {
+		cbuild_sb_append_cstr(&regex, ".*");
+	}
 	if (!opts.partial_match) cbuild_da_append(&regex, '$');
 	cbuild_sb_append_null(&regex);
 	int ecode = regcomp(&glob->regex, regex.data, REG_EXTENDED | REG_NEWLINE);

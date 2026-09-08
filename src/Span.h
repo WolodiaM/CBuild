@@ -84,7 +84,7 @@
 /// Foreach implementation for spans. Same semantics as 'for' loop.
 ///
 /// * [pl:span:cbuild_span_t*] Span.
-/// * [pl:iter:name] Name if variable that will be used as iterator. Will have type `typeof(span->data)`{.c}.
+/// * [pl:iter:name] Name of variable that will be used as iterator. Will have type `typeof(span->data)`{.c}.
 #define cbuild_span_foreach(span, iter)              \
 	for (typeof(*((span)->data))* iter = (span)->data; \
 		iter < ((span)->data + (span)->size); iter++)

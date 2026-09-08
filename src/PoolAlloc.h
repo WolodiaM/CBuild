@@ -23,6 +23,7 @@
 //!
 //! License: `GPL-3.0-or-later`.
 #include "Common.h"
+#include "LL.h"
 /// Object initialization function for pool allocator.
 typedef void (*cbuild_pool_alloc_object_init_t)(void* obj);
 /// Object reset function for pool allocator.
@@ -31,6 +32,18 @@ typedef void (*cbuild_pool_alloc_object_init_t)(void* obj);
 /// This should not free object, just reset its state to "just allocated" state.
 /// :::
 typedef void (*cbuild_pool_alloc_object_reset_t)(void* obj);
+/// Pool allocator's block
+struct cbuild_pool_alloc_block_t {
+	void* next;
+	void* prev;
+	uint8_t value[];
+};
+/// Pool allocator's block liked list
+struct cbuild_pool_alloc_blocks_t {
+	struct cbuild_pool_alloc_block_t* head;
+	struct cbuild_pool_alloc_block_t* tail;
+	cbuild_ll_define_alloc();
+};
 /// Pool allocator structure.
 ///
 /// * [fl:object_size] Size of object in bytes.
@@ -46,10 +59,10 @@ typedef struct cbuild_pool_alloc_t {
 	size_t object_size;
 	cbuild_pool_alloc_object_init_t object_init;
 	cbuild_pool_alloc_object_reset_t object_reset;
-	// Allocator state. Linked list.
-	void* base;
+	// Allocator state.
+	struct cbuild_pool_alloc_blocks_t blocks;
 	size_t ptr;
-	// Metadata store. Linked list
+	// Metadata store. Array.
 	uint8_t* allocated;
 	// Capacity (per-chunk and number of chunk)
 	size_t num_objects_per_chunk;
@@ -66,3 +79,7 @@ CBUILDDEF void* cbuild_pool_alloc_malloc(cbuild_pool_alloc_t* a);
 /// [cbuid_pool_alloc_malloc](DOC:cbuild_pool_alloc_malloc). This will reset
 /// object with provided callback.
 CBUILDDEF void cbuild_pool_alloc_free(cbuild_pool_alloc_t* a, void* ptr);
+/// No-op object init or reset
+CBUILDDEF void cbuild_pool_alloc_nop(void* obj);
+/// CFully clean memory allocated by pool allocator
+CBUILDDEF void cbuild_pool_alloc_reset(cbuild_pool_alloc_t* a);

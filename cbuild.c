@@ -572,6 +572,14 @@ test_case_t TESTS[] = {
 		.file = "double_asterisk",
 		.platforms = TPLM_ALL,
 	},
+	{
+		.file = "PoolAlloc",
+		.group = true,
+	},
+	{
+		.file = "basic",
+		.platforms = TPLM_ALL,
+	},
 };
 static const char* TPL_NAMES[] = {
 	[TPL_X86_64_LINUX_GLIBC_GCC]    = "x86_64-linux-glibc-gcc",
@@ -1417,14 +1425,14 @@ bool amalgamate(void) {
 		SOURCE_DIR"/Log.c",
 		SOURCE_DIR"/Arena.c",
 		SOURCE_DIR"/PoolAlloc.c",
-		SOURCE_DIR"/Allocator.c",
+		"", // Allocator.h,
 		SOURCE_DIR"/Temp.c",
 		"", // Span.h
 		"", // DynArray.h
 		SOURCE_DIR"/StringView.c",
 		SOURCE_DIR"/StringBuilder.c",
 		SOURCE_DIR"/Map.c",
-		SOURCE_DIR"/LL.c",
+		"", // LL.h,
 		SOURCE_DIR"/Proc.c",
 		SOURCE_DIR"/Command.c",
 		SOURCE_DIR"/FS.c",
