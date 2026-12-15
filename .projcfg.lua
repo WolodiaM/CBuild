@@ -13,7 +13,7 @@ return {
 		pattern = ".*%.[ch]",
 		CFG = {
 			linter = {
-				args = {
+				cmd = {
 					"-xc",
 					"-std=gnu99",
 					"-Wall",
@@ -34,7 +34,7 @@ return {
 		pattern = "tests/.*%.c",
 		CFG = {
 			linter = {
-				args = pc.extend({
+				cmd = pc.extend({
 					"-include", "framework.h",
 					"-DTEST_RUN_PLATFORM=\"\"",
 				}),
@@ -45,7 +45,7 @@ return {
 		pattern = { "cbuild.h", "cbuild.split.h" },
 		CFG = {
 			linter = {
-				args = pc.extend({
+				cmd = pc.extend({
 					"-DCBUILD_IMPLEMENTATION",
 				}),
 			},
