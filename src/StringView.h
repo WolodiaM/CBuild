@@ -145,6 +145,28 @@ CBUILDDEF bool cbuild_sv_chop_prefix(cbuild_sv_t* sv, cbuild_sv_t prefix);
 CBUILDDEF bool cbuild_sv_suffix(cbuild_sv_t sv, cbuild_sv_t suffix);
 /// Check if string view has specific suffix and chop it if it is present.
 CBUILDDEF bool cbuild_sv_chop_suffix(cbuild_sv_t* sv, cbuild_sv_t suffix);
+/// Chop integer prefix of a string view. API tries to mimic `atoi`, but string
+/// view is mutated to remove parsed digit from it.
+/// This function not only parses int, but also chops it, so for a string view
+/// containing '123ab', this function would return '123' and leave 'ab' in a
+/// string view untouched. String view like '0b101' would be consumed fully.
+/// For a string view which does not have a leading number, it would return 0
+/// and original string view would not be mutated.
+/// Please note, this string view is still valid and result in a 0: '0xp', not
+/// an error due to hex digit prefix without actual number. This string view
+/// is treated as a decimal zero and then text 'xp'.
+///
+/// This function understand several kinds of digits:
+/// - Leading '-' negates number, leading '+' is consumed and ignored.
+/// - Positive and negative decimal integers.
+/// - Hex digits with prefix of '0x' or '0X'. Lowercase and uppercase hex
+///   digits are supported.
+/// - Octal digits with a prefix '0o' or '0O'. If number has a leading
+///   zero, it would not be considered an octal number.
+/// - Binary digits with a prefix '0b' or '0B'.
+///
+/// [r:] Parsed number or 0 in case of an error.
+CBUILDDEF int64_t cbuild_sv_chop_int(cbuild_sv_t* sv);
 /// Find specific character in string view.
 ///
 /// [r:] Index of character or `-1`{.c} if not found

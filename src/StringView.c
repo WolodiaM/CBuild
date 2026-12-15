@@ -213,6 +213,107 @@ bool cbuild_sv_suffix(cbuild_sv_t sv, cbuild_sv_t suffix) {
 		cbuild_sv_from_parts(sv.data + sv.size - suffix.size, suffix.size),
 		suffix) == 0;
 }
+CBUILDDEF int64_t cbuild_sv_chop_int(cbuild_sv_t* sv) {
+	int base = 10;
+	bool negate = false;
+	bool int_prefix = false;
+	bool leading_zero = false;
+	int64_t ret = 0;
+	if (sv->size == 0) return 0;
+	// Parse '+' or '-' sign.
+	if (sv->data[0] == '-') {
+		negate = true;
+		int_prefix = true;
+	} else if (sv->data[0] == '+') {
+		int_prefix = true;
+	}
+	// Lone integer prefix
+	if (int_prefix && sv->size == 1) return 0;
+	// Chop integer prefix
+	if (int_prefix) cbuild_sv_chop(sv, 1);
+	// Parse base
+	if (sv->data[0] == '0') {
+		leading_zero = true;
+		// We got at least a 0, so we can actually chop prefix now. And this zero too.
+		cbuild_sv_chop(sv, 1);
+		// Just a zero, possibly with a prefix.
+		if (sv->size == 0) return 0;
+		if (sv->size > 1) {
+			// To change base we need at least 3 characters: '0*\d'
+			if (cbuild_sv_chop_prefix(sv, cbuild_sv_from_lit("x")) ||
+				cbuild_sv_chop_prefix(sv, cbuild_sv_from_lit("X"))) {
+				base = 16;
+			} else if (cbuild_sv_chop_prefix(sv, cbuild_sv_from_lit("o")) ||
+				cbuild_sv_chop_prefix(sv, cbuild_sv_from_lit("O"))) {
+				base = 8;
+			} else if (cbuild_sv_chop_prefix(sv, cbuild_sv_from_lit("b")) ||
+				cbuild_sv_chop_prefix(sv, cbuild_sv_from_lit("B"))) {
+				base = 2;
+			}
+		}
+	}
+	if (sv->size == 0) {
+		// Oops, we chopped base prefix, but nothing follows it - rollback.
+		sv->data--;
+		sv->size++;
+		// And return zero.
+		return 0;
+	}
+	// Check if there is some digit in a given base
+	if (base == 2 && sv->data[0] >= '0' && sv->data[0] <= '1') goto has_digit;
+	if (base == 8 && sv->data[0] >= '0' && sv->data[0] <= '7') goto has_digit;
+	if (base == 10 && sv->data[0] >= '0' && sv->data[0] <= '9') goto has_digit;
+	if (base == 16) {
+		if (sv->data[0] >= '0' && sv->data[0] <= '9') goto has_digit;
+		if (sv->data[0] >= 'a' && sv->data[0] <= 'f') goto has_digit;
+		if (sv->data[0] >= 'A' && sv->data[0] <= 'F') goto has_digit;
+	}
+	// Oops 2, we may chopped prefixes but no valid literal follow - rollback.
+	if (base != 10) {
+		sv->data--;
+		sv->size++;
+	}
+	// Oops 3, we actually have integer prefix and no valid literal (no zero found
+	// and no valid digit found too).
+	if (!leading_zero && int_prefix) {
+		sv->data--;
+		sv->size++;
+	}
+	return 0;
+has_digit:
+	// Actually parse number
+	while (sv->size > 0) {
+		// Any error here just stops parsing a number.
+		char c = sv->data[0];
+		// ASCII less than '0' - NaN
+		if (c < '0') break;
+		// Check if digit - if so, parse as such.
+		if (c - '0' > 9) {
+			// Not a digit, but less than capital hex - NaN
+			if (c < 'A') break;
+			// Check if capital hex - if so, parse as such
+			if (c - 'A' > 5) {
+				// Not a digit, not a capital hex, but less than lower hex - NaN
+				if (c < 'a') break;
+				// Check if lower hex - if so, parse as such, if not - NaN
+				if (c - 'a' > 5) break;
+				else c = c - 'a' + 10;
+			} else {
+				c = c - 'A' + 10;
+			}
+		} else {
+			c -= '0';
+		}
+		// No this base;
+		if (c >= base) break;
+		// Accumulate
+		ret *= base;
+		ret += c;
+		// Actually chops this digit
+		cbuild_sv_chop(sv, 1);
+	}
+	return negate ? -ret : ret;
+}
 ssize_t cbuild_sv_find(cbuild_sv_t sv, char c) {
 	if(sv.size == 0) return -1;
 	char* chrptr = memchr(sv.data, c, sv.size);

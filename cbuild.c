@@ -358,6 +358,10 @@ test_case_t TESTS[] = {
 		.platforms = TPLM_ALL,
 	},
 	{
+		.file = "chop_parse",
+		.platforms = TPLM_ALL,
+	},
+	{
 		.file = "Proc",
 		.group = true,
 	},
