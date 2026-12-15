@@ -1,4 +1,4 @@
-//! License: GPL-3.0-or-later
+//! License: `GPL-3.0-or-later`.
 #include "PoolAlloc.h"
 #include "LL.h"
 #include "Log.h"
