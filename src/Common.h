@@ -450,13 +450,37 @@
 /// * [pl:...:format string] Printf-style format string and its arguments.
 CBUILD_ATTR_NORETURN(CBUILDDEF void __cbuild_assert(const char* file, unsigned int line,
 		const char* func, const char* expr, ...));
-
-/// Get length of array whose size is know at compile-time
-///
-/// * [pl:array:any*] Array, not just a pointer.
-///
-/// [r:size_t] Length of an array in elements.
-#define cbuild_arr_len(array) (sizeof(array) / sizeof((array)[0]))
+#if defined(__has_include) 
+	#if __has_include(<stdcountof.h>)
+		#include <stdcountof.h>
+		/// Get length of array whose size is know at compile-time.
+		/// if `__has_include(<stdcountof.h>)` is true, this will just alias to
+		/// `countof` directly.
+		///
+		/// * [pl:array:any*] Array, not just a pointer.
+		///
+		/// [r:size_t] Length of an array in elements.
+		#define cbuild_arr_len(array) countof(array)
+	#else
+		/// Get length of array whose size is know at compile-time.
+		/// if `__has_include(<stdcountof.h>)` is true, this will just alias to
+		/// `countof` directly.
+		///
+		/// * [pl:array:any*] Array, not just a pointer.
+		///
+		/// [r:size_t] Length of an array in elements.
+		#define cbuild_arr_len(array) (sizeof(array) / sizeof((array)[0]))
+	#endif // __has_include(<stdcountof.h>)
+#else
+	/// Get length of array whose size is know at compile-time.
+	/// if `__has_include(<stdcountof.h>)` is true, this will just alias to
+	/// `countof` directly.
+	///
+	/// * [pl:array:any*] Array, not just a pointer.
+	///
+	/// [r:size_t] Length of an array in elements.
+	#define cbuild_arr_len(array) (sizeof(array) / sizeof((array)[0]))
+#endif // defined(__has_include)
 /// Get element from array with bound checking (array size should be know at compile-time)
 /// Abort execution if index is out of bounds.
 ///

@@ -49,7 +49,7 @@ struct cbuild_pool_alloc_blocks_t {
 /// * [fl:object_size] Size of object in bytes.
 /// * [fl:object_init] Object initialization function.
 /// * [fl:object_reset] Object reset function.
-/// * [fl:base] Base of linked list of chunks used by allocator.
+/// * [fl:blocks] L:inked list of blocks.
 /// * [fl:ptr] Allocation ptr (to speed-up allocating new object). Points to last allocated index.
 /// * [fl:allocated] Base of linked list of allocator metadata chunks.
 /// * [fl:num_objects_per_chunk] Number of objects per chunk.
