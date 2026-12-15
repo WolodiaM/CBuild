@@ -157,7 +157,6 @@ CBUILDDEF void __cbuild_flag_parse_arguments(struct __cbuild_flag_t* flag,
 	// Less arguments found
 	if (found < flag->spec.num_arguments) {
 		cbuild_log_error(
-			
 			"Too few arguments for flag --%s, %d provided but %d expected.",
 			flag->option, found, flag->spec.num_arguments);
 		__cbuild_flag_context.help(__cbuild_flag_context.app_name);
@@ -338,7 +337,8 @@ CBUILDDEF char* __cbuild_flag_fmt_flag(struct __cbuild_flag_t* flag, int len) {
 	size_t col1w = sb.size;
 	ssize_t desc_len = (ssize_t)strlen(flag->spec.desc);
 	const char* desc = flag->spec.desc;
-	const size_t line_len = __cbuild_flag_term_width() - col1w;
+	const size_t term_line_len = __cbuild_flag_term_width();
+	const size_t line_len = CBUILD_MIN(term_line_len, 120) - col1w;
 	while (desc_len > 0) {
 		if (desc != flag->spec.desc) { // This is means this is not a first iteration
 			for (size_t i = 0; i < col1w; i++) cbuild_da_append(&sb, ' ');
@@ -359,7 +359,7 @@ CBUILDDEF void cbuild_flag_print_help(void) {
 		if (flag->spec.short_option != '\0') flag_len += 4;
 		flag_len += (int)strlen(flag->option);
 		if (flag->spec.num_arguments != 0) {
-			flag_len += 3; // ' <...>' or ' [...]'
+			flag_len += 4; // ' <...> ' or ' [...] '
 			if (flag->spec.argument_desc) flag_len += (int)strlen(flag->spec.argument_desc);
 			else flag_len += 8;
 			if (flag->spec.terminator != NULL) {
@@ -367,7 +367,7 @@ CBUILDDEF void cbuild_flag_print_help(void) {
 				flag_len += (int)strlen(flag->spec.terminator);
 			}
 		} else {
-			flag_len += 1;
+			flag_len += 1; // ' ' after the flag
 		}
 		name_len = CBUILD_MAX(name_len, flag_len);
 	}
