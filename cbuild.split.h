@@ -23,6 +23,7 @@
 #endif // __CBUILD_H__
 #ifdef CBUILD_IMPLEMENTATION 
 #include "src/Common.c"
+#include "src/Term.c"
 #include "src/Log.c"
 #include "src/Arena.c"
 #include "src/PoolAlloc.c"
