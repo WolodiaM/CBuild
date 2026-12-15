@@ -25,5 +25,5 @@ int main(void) {
 		i1, i2->prev);
 	TEST_ASSERT(i2->next == NULL,
 		"Non-null 'next' value in second node.");
-	cbuild_ll_free(&ll);
+	cbuild_ll_clean(&ll);
 }

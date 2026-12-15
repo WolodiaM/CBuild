@@ -105,7 +105,7 @@ void cbuild_pool_alloc_nop(void* obj) {
 }
 void cbuild_pool_alloc_reset(cbuild_pool_alloc_t* a) {
 	free(a->allocated);
-	cbuild_ll_free(&a->blocks);
+	cbuild_ll_clean(&a->blocks);
 	a->ptr = 0;
 	a->num_chunks = 0;
 }

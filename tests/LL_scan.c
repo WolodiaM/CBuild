@@ -31,5 +31,5 @@ int main(void) {
 			i - 1, i, n->value);
 		i++;
 	}
-	cbuild_ll_free(&ll);
+	cbuild_ll_clean(&ll);
 }
