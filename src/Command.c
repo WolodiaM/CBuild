@@ -52,7 +52,12 @@ CBUILDDEF cbuild_sb_t cbuild_cmd_to_sb(cbuild_cmd_t cmd) {
 		cbuild_cmd_t argv = {0};
 		cbuild_da_append_arr(&argv, cmd->data, cmd->size);
 		cbuild_da_append(&argv, (char*)NULL);
-		cbuild_proc_t proc = fork();
+		cbuild_proc_t proc = CBUILD_INVALID_PROC;
+		if (!opts->no_fork) {
+			proc = fork();
+		} else {
+			proc = 0;
+		}
 		if(proc < 0) {
 			cbuild_log_error( "Could not create child process, error: \"%s\"",
 				strerror(errno));
@@ -90,7 +95,7 @@ CBUILDDEF cbuild_sb_t cbuild_cmd_to_sb(cbuild_cmd_t cmd) {
 				}
 			}
 			// Autokill
-			if(opts->autokill) {
+			if(opts->autokill && !opts->no_fork) {
 				#if defined(CBUILD_API_POSIX) && defined(CBUILD_OS_LINUX)
 					prctl(PR_SET_PDEATHSIG, SIGKILL);
 				#else
