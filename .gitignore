@@ -9,3 +9,4 @@
 *.run.old
 # Ctags
 /TAGS
+/tags
