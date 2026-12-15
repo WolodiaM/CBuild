@@ -1,6 +1,6 @@
 //! License: `GPL-3.0-or-later`.
 
-#include "FlagParse.c"
+#include "FlagParse.h"
 bool cbuild_term_has_color(void) {
 	if (cbuild_flag_get_flag("no-color")) return false;
 	if (cbuild_flag_get_flag("color")) return true;
