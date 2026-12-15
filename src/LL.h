@@ -1,7 +1,7 @@
 #pragma once // For LSP 
-//! Linked list. For merge with CBuild
+//! Linked list.
 //!
-//! License: GPL-3.0-or-later
+//! License: `GPL-3.0-or-later`.
 //!
 //! Linked list consists of a two structures:
 //! 1. Node:
@@ -79,23 +79,25 @@
 ///
 /// * [pl:ll:cbuild_ll_t*] Linked list object.
 /// * [pl:elem:typeof(ll->head)] Element after which new node should be inserted.
-#define cbuild_ll_remove(ll, elem)                      \
-	do {                                                  \
-		typeof((ll)->head) __cbuild_ll_prev = (elem)->prev; \
-		typeof((ll)->head) __cbuild_ll_next = (elem)->next; \
-		if (__cbuild_ll_next != NULL) {                     \
-			__cbuild_ll_next->prev = __cbuild_ll_prev;        \
-		}                                                   \
-		if (__cbuild_ll_prev != NULL) {                     \
-			__cbuild_ll_prev->next = __cbuild_ll_next;        \
-		}                                                   \
-		if ((ll)->free == NULL) free(elem);                 \
-		else (ll)->free((ll)->alloc_ctx, (elem));           \
+#define cbuild_ll_remove(ll, elem)                       \
+	do {                                                   \
+		typeof((ll)->head) __cbuild_ll_prev = (elem)->prev;  \
+		typeof((ll)->head) __cbuild_ll_next = (elem)->next;  \
+		if ((elem) == (ll)->head) (ll)->head = (elem)->next; \
+		if ((elem) == (ll)->tail) (ll)->tail = (elem)->prev; \
+		if (__cbuild_ll_next != NULL) {                      \
+			__cbuild_ll_next->prev = __cbuild_ll_prev;         \
+		}                                                    \
+		if (__cbuild_ll_prev != NULL) {                      \
+			__cbuild_ll_prev->next = __cbuild_ll_next;         \
+		}                                                    \
+		if ((ll)->free == NULL) free(elem);                  \
+		else (ll)->free((ll)->alloc_ctx, (elem));            \
 	} while (0)
 /// Free linked list
 ///
 /// * [pl:ll:cbuild_ll_t*] Linked list object.
-#define cbuild_ll_free(ll)                            \
+#define cbuild_ll_clean(ll)                           \
 	do {                                                \
 		typeof((ll)->head) __cbuild_ll_node;              \
 		while ((ll)->head->next != NULL) {                \
@@ -106,6 +108,7 @@
 		}                                                 \
 		if ((ll)->free == NULL) free((ll)->head);         \
 		else (ll)->free((ll)->alloc_ctx, (ll)->head);     \
+		(ll)->head = NULL;                                \
 		(ll)->tail = NULL;                                \
 	} while (0)
 /// Get element from linked list using an index.
