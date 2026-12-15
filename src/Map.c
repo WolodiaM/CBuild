@@ -59,11 +59,10 @@ CBUILDDEF bool __cbuild_map_sb_keycmp(const void* map,
 }
 CBUILDDEF size_t __cbuild_map_step(size_t prev) {
 	// Splitmix64 with added  '| 1'.
-	prev += 0x9e3779b97f4a7c15;
+	prev += (uint64_t)0x9e3779b97f4a7c15;
 	uint64_t z = prev;
-	z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9;
-	z = (z ^ (z >> 27)) * 0x94d049bb133111eb;
-	// We probably have less than 4GB of array and we need to have this number odd
+	z = (z ^ (z >> 30)) * (uint64_t)0xbf58476d1ce4e5b9;
+	z = (z ^ (z >> 27)) * (uint64_t)0x94d049bb133111eb;
 	return (z ^ (z >> 31)) | 1;
 }
 CBUILDDEF size_t cbuild_map_hash_djb2(const void* data, size_t len) {
@@ -76,19 +75,19 @@ CBUILDDEF size_t cbuild_map_hash_djb2(const void* data, size_t len) {
 }
 CBUILDDEF size_t cbuild_map_hash_fnv1(void const *data, size_t len) {
 	const uint8_t* bytes = data;
-	size_t hash = 14695981039346656037u;
+	size_t hash = (uint64_t)14695981039346656037u;
 	for (size_t i = 0; i < len; ++i) {
-		hash *= 1099511628211u;
+		hash *= (uint64_t)1099511628211u;
 		hash ^= (size_t)bytes[i];
 	}
 	return hash;
 }
 CBUILDDEF size_t cbuild_map_hash_fnv1a(const void* data, size_t len) {
 	const uint8_t* bytes = data;
-	size_t hash = 14695981039346656037u;
+	size_t hash = (uint64_t)14695981039346656037u;
 	for (size_t i = 0; i < len; i++) {
 		hash ^= (uint64_t)bytes[i];
-		hash *= 1099511628211u;
+		hash *= (uint64_t)1099511628211u;
 	}
 	return hash;
 }

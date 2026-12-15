@@ -269,7 +269,9 @@ typedef enum cbuild_map_tombstone_t {
 /// Resizes the map, sets `size` and zero-inits memory. This will not
 /// rehash older elements into a new size!
 ///
-/// This function will automatically round-up size to next power-of-2.
+/// This function will automatically round-up size to next power-of-2. This is
+/// necessary because AND is used as MOD, and step size need to coprime to
+/// size, which is guaranteed with power-of-2 size and odd step size.
 ///
 /// * [pl:map:cbuild_map_t*] Map object.
 /// * [pl:new_elems:size_t] New size.
