@@ -1421,7 +1421,7 @@ bool amalgamate(void) {
 	const char* sources[] = {
 		SOURCE_DIR"/Common.c",
 		"", // Version.h
-		"", // Term.h
+		SOURCE_DIR"/Term.c",
 		SOURCE_DIR"/Log.c",
 		"", // Allocator.h,
 		"", // LL.h,

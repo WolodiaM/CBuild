@@ -4,8 +4,22 @@
 //! License: `GPL-3.0-or-later`.
 //!
 //! ::: note
-//! This only provides strings for escape codes and some macro to build that strings
+//! This mostly provides strings for escape codes and some macro to build that
+//! strings. It does not provide any "real" text formatters.
 //! :::
+
+#include "Common.h"
+
+/// Check whether colors should be enabled.
+/// This does these checks in order:
+/// - If `no-color` CLI flag is set - disable colors (safe to do when FlagParse
+///   was not used and then it would cleanly resolve to "not set").
+/// - If `color` CLI flag is set - enable colors.
+/// - If environment variable `NO_COLOR` is set and is not empty. If so -
+///   disable colors.
+/// - Check if stdout is tty, if not - disable colors.
+/// - Enables colors otherwise.
+CBUILDDEF bool cbuild_term_has_color(void);
 
 /// ANSII escape starter.
 #define CBUILD_TERM_ESCAPE "\x1b["

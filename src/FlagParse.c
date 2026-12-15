@@ -28,7 +28,7 @@ struct __cbuild_flag_context_t {
 	cbuild_arglist_t pargs;
 	struct __cbuild_flags_t flags;
 };
-struct __cbuild_flag_context_t __cbuild_flag_context;
+struct __cbuild_flag_context_t __cbuild_flag_context = {0};
 CBUILDDEF void cbuild_flag_new_opt(const char* option, struct cbuild_flag_new_opts_t opts) {
 	cbuild_span_foreach(&__cbuild_flag_context.flags, flag) {
 		if (strcmp(flag->option, option) == 0) return;
