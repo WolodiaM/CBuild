@@ -38,6 +38,10 @@ CBUILDDEF void* cbuild_temp_memdup(const void* mem, size_t size) {
 	INIT();
 	return cbuild_arena_memdup(&__cbuild_temp_arena, mem, size);
 }
+CBUILDDEF cbuild_sv_t cbuild_temp_svdup(cbuild_sv_t sv) {
+	INIT();
+	return cbuild_arena_svdup(&__cbuild_temp_arena, sv);
+}
 CBUILDDEF size_t cbuild_temp_checkpoint(void) {
 	INIT();
 	return cbuild_arena_checkpoint(&__cbuild_temp_arena);

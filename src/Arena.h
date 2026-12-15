@@ -4,6 +4,7 @@
 //! License: `GPL-3.0-or-later`.
 
 #include "Common.h"
+#include "StringView-forward.h"
 
 /// Arena allocator state.
 ///
@@ -79,6 +80,8 @@ CBUILDDEF char* cbuild_arena_sprintf(cbuild_arena_t* arena, const char* fmt, ...
 /// `vsprintf` that uses arena as its allocator.
 CBUILDDEF char* cbuild_arena_vsprintf(cbuild_arena_t* arena, const char* fmt,
 	va_list args);
+// Copy sv into arena.
+CBUILDDEF cbuild_sv_t cbuild_arena_svdup(cbuild_arena_t* arena, cbuild_sv_t sv);
 
 //! # Arena allocator profiles
 //!

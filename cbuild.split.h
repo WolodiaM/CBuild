@@ -4,6 +4,7 @@
 #include "src/Version.h"
 #include "src/Term.h"
 #include "src/Log.h"
+#include "src/StringView-forward.h"
 #include "src/Arena.h"
 #include "src/PoolAlloc.h"
 #include "src/Allocator.h"

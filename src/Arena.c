@@ -80,6 +80,12 @@ CBUILDDEF char* cbuild_arena_vsprintf(cbuild_arena_t* arena, const char* fmt,
 		return NULL;
 	}
 }
+CBUILDDEF cbuild_sv_t cbuild_arena_svdup(cbuild_arena_t* arena, cbuild_sv_t sv) {
+	cbuild_sv_t out = {0};
+	out.size = sv.size;
+	out.data = cbuild_arena_memdup(arena, sv.data, sv.size);
+	return out;
+}
 #ifdef CBUILD_PROFILER
 	CBUILDDEF void cbuild_arena_profiler(cbuild_arena_t* arena, const char* arena_id) {
 		cbuild_log(CBUILD_LOG_TRACE, "Used %zu/%zu bytes of arena %s.",

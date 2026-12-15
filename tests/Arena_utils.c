@@ -30,6 +30,17 @@ int main(void) {
 	TEST_ASSERT_STREQ(vfmt_str, "val: 42",
 		"cbuild_arena_vsprintf: Wrong content"TEST_EXPECT_MSG(s), "val: 42", vfmt_str);
 	cbuild_arena_reset(&arena, 0);
+	// Test svdup
+	cbuild_sv_t test_sv = cbuild_sv_from_lit("TEST");
+	cbuild_sv_t dup_sv = cbuild_arena_svdup(&arena, test_sv);
+	TEST_ASSERT_NEQ(dup_sv.data, NULL, "cbuild_arena_svdup failed.");
+	TEST_ASSERT_EQ(dup_sv.size, test_sv.size,
+		"cbuild_arena_svdup: Invalid size after dup"TEST_EXPECT_MSG(zu),
+		test_sv.size, dup_sv.size);
+	TEST_ASSERT_MEMEQ(dup_sv.data, test_sv.data, test_sv.size,
+		"cbuild_arena_svdup: Wrong content.");
+	TEST_ASSERT_NEQ((void*)dup_mem, (void*)test_mem,
+		"cbuild_arena_svdup: Should return different pointer.");
 	// Test OOM in utils
 	cbuild_arena_base_realloc(&arena, 33); 
 	cbuild_arena_reset(&arena, 0);

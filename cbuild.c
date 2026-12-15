@@ -1384,6 +1384,7 @@ bool amalgamate(void) {
 		SOURCE_DIR"/Log.h",
 		SOURCE_DIR"/Allocator.h",
 		SOURCE_DIR"/LL.h",
+		SOURCE_DIR"/StringView-forward.h",
 		SOURCE_DIR"/Arena.h",
 		SOURCE_DIR"/PoolAlloc.h",
 		SOURCE_DIR"/Temp.h",
@@ -1423,8 +1424,9 @@ bool amalgamate(void) {
 		"", // Version.h
 		SOURCE_DIR"/Term.c",
 		SOURCE_DIR"/Log.c",
-		"", // Allocator.h,
-		"", // LL.h,
+		"", // Allocator.h
+		"", // LL.h
+		"", // StringView-forward.c
 		SOURCE_DIR"/Arena.c",
 		SOURCE_DIR"/PoolAlloc.c",
 		SOURCE_DIR"/Temp.c",
