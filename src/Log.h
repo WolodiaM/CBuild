@@ -82,3 +82,5 @@ CBUILDDEF cbuild_log_handler_t cbuild_log_get_handler(void);
 CBUILDDEF void __cbuild_default_log_handler(
 	cbuild_log_level_t level, const char* prefix,
 	const char* fmt, va_list args);
+/// Current file location. Could be used to log 'file:line: ' prefix
+#define CBUILD_LOG_LOC()  __FILE__":"__LINE__": "
