@@ -702,7 +702,7 @@ CBUILDDEF const char* cbuild_sv_to_cstr_base(char* buff, cbuild_sv_t sv) {
 	return buff;
 }
 CBUILDDEF const char* cbuild_sv_to_cstr(cbuild_sv_t sv) {
-	char* buff = malloc(sv.size + 1);
+	char* buff = __CBUILD_MALLOC(sv.size + 1);
 	cbuild_assert(buff != NULL, "Allocation failed.\n");
 	return cbuild_sv_to_cstr_base(buff, sv);
 }

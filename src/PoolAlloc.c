@@ -20,7 +20,7 @@ void cbuild_pool_alloc_add_chunk(cbuild_pool_alloc_t* a) {
 	}
 	size_t prev_meta_in_bytes = ((a->num_objects_per_chunk * a->num_chunks) + 7) / 8;
 	size_t meta_in_bytes = ((a->num_objects_per_chunk * (a->num_chunks + 1)) + 7) / 8;
-	uint8_t* meta = malloc(meta_in_bytes);
+	uint8_t* meta = __CBUILD_MALLOC(meta_in_bytes);
 	memset(meta, 0, meta_in_bytes);
 	memcpy(meta, a->allocated, prev_meta_in_bytes);
 	free(a->allocated);

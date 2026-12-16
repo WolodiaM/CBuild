@@ -41,15 +41,15 @@
 /// * [pl:size:size_t] Size of an element
 ///
 /// [r:typeof(ll->head)] New node.
-#define cbuild_ll_new_sized(ll, elem, size)                          \
-	({                                                                 \
-		typeof((ll)->head) __cbuild_ll_new_node = NULL;                  \
-		if ((ll)->malloc == NULL) __cbuild_ll_new_node = malloc(size);   \
-		else __cbuild_ll_new_node = (ll)->malloc((ll)->alloc_ctx, size); \
-		if ((elem) != NULL) (elem)->next = __cbuild_ll_new_node;         \
-		__cbuild_ll_new_node->prev = (elem);                             \
-		__cbuild_ll_new_node->next = NULL;                               \
-		__cbuild_ll_new_node;                                            \
+#define cbuild_ll_new_sized(ll, elem, size)                                 \
+	({                                                                        \
+		typeof((ll)->head) __cbuild_ll_new_node = NULL;                         \
+		if ((ll)->malloc == NULL) __cbuild_ll_new_node = __CBUILD_MALLOC(size); \
+		else __cbuild_ll_new_node = (ll)->malloc((ll)->alloc_ctx, size);        \
+		if ((elem) != NULL) (elem)->next = __cbuild_ll_new_node;                \
+		__cbuild_ll_new_node->prev = (elem);                                    \
+		__cbuild_ll_new_node->next = NULL;                                      \
+		__cbuild_ll_new_node;                                                   \
 	})
 /// Allocate new node in linked list
 /// Node would be put after [p:elem:typeof(ll->head)] and linked with it.
@@ -58,15 +58,18 @@
 /// * [pl:elem:typeof(ll->head)] Element after which new node should be inserted.
 ///
 /// [r:typeof(ll->head)] New node.
-#define cbuild_ll_new(ll, elem)                                                     \
-	({                                                                                \
-		typeof((ll)->head) __cbuild_ll_new_node = NULL;                                 \
-		if ((ll)->malloc == NULL) __cbuild_ll_new_node = malloc(sizeof(*(ll)->head));   \
-		else __cbuild_ll_new_node = (ll)->malloc((ll)->alloc_ctx, sizeof(*(ll)->head)); \
-		if ((elem) != NULL) (elem)->next = __cbuild_ll_new_node;                        \
-		__cbuild_ll_new_node->prev = (elem);                                            \
-		__cbuild_ll_new_node->next = NULL;                                              \
-		__cbuild_ll_new_node;                                                           \
+#define cbuild_ll_new(ll, elem)                                                  \
+	({                                                                             \
+		typeof((ll)->head) __cbuild_ll_new_node = NULL;                              \
+		if ((ll)->malloc == NULL) {                                                  \
+			__cbuild_ll_new_node = __CBUILD_MALLOC(sizeof(*(ll)->head));               \
+		} else {                                                                     \
+			__cbuild_ll_new_node = (ll)->malloc((ll)->alloc_ctx, sizeof(*(ll)->head)); \
+		}                                                                            \
+		if ((elem) != NULL) (elem)->next = __cbuild_ll_new_node;                     \
+		__cbuild_ll_new_node->prev = (elem);                                         \
+		__cbuild_ll_new_node->next = NULL;                                           \
+		__cbuild_ll_new_node;                                                        \
 	})
 #define cbuild_ll_append(ll, val)                                          \
 	do {                                                                     \
