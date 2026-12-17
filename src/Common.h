@@ -5,7 +5,7 @@
 //! 
 //! ::: note
 //! CBuild should be first header included in translation unit. On `CBUILD_API_POSIX`
-//! (default for modern Unixes) it defines `_GNU_SOURCE`.
+//! it defines `_GNU_SOURCE`.
 //! :::
 
 //! # Compiler defines [line:cbuild-cc-defines]
@@ -16,7 +16,7 @@
 //! - `CBUILD_CC_GCC` - gcc or its derivative.
 //!
 //! ::: note
-//! This selection can be overriden by manually defining valid compiler and `CBUILD_CC_DEFINED`.
+//! This selection can be overridden by manually defining valid compiler and `CBUILD_CC_DEFINED`.
 //! :::
 //!
 //! Several compiler extensions are required from supported compiler:
@@ -33,7 +33,7 @@
 //! - GNU statement expressions `({...})`.
 //! - `__auto_type`.
 //!
-//! Explicetely unsupported compilers:
+//! Explicitly unsupported compilers:
 //!
 //! - TCC - no statement expression (at least).
 //! - MSVC - no extensions at all.
@@ -55,7 +55,7 @@
 	#elif defined(_MSC_VER)
 		#error "You are trying to compile CBuild with MSVC compiler. It does not support 'gnu99' extensions, including binary literals; attributes; unnamed (anonymous) structs, enums, unions; typeof; __VA_OPT__; statement expressions."
 	#else
-		#error "This compile is unsupported. If it supports 'gnu99' extensions, including binary literals; attributes; unnamed (anonymous) structs, enums, unions; typeof; __VA_OPT__; statement expressions; then you can simply add a check to this block for it."
+		#error "This compile is unsupported. If it supports 'gnu99' standard with extensions, including binary literals; attributes; unnamed (anonymous) structs, enums, unions; typeof; __VA_OPT__; statement expressions; then you can simply add a check to this block for it. Additionally you would need to extend definiton of CBUILD_CC in Compile.h module to support this compiler properly."
 	#endif // Compiler check
 	#define CBUILD_CC_DEFINED
 #endif // !CBUILD_CC_DEFINNED

@@ -59,6 +59,8 @@
 	} while (0)
 /// Pop element from top of a dynamic array.
 ///
+/// This function will abort on underflow.
+///
 /// * [pl:da:cbuild_da_t*] Dynamic array object.
 /// 
 /// [r:*typeof(da->data)] Popped element.

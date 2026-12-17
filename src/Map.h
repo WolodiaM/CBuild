@@ -254,7 +254,7 @@ typedef enum cbuild_map_tombstone_t {
 /// Rehash elements from one map into another. New map is assumed to be larger
 /// than old one.
 ///
-/// * [pl:map1:cbuild_map_t*] Source map object.
+/// * [pl:map1:cbuild_map_t*] Source map object. It will be cleaned after this operation.
 /// * [pl:map2:cbuild_map_t*] Destination map object.
 #define cbuild_map_rehash(map1, map2)                                             \
 	do {                                                                            \

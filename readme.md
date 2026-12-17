@@ -10,7 +10,7 @@ C standard library extender and simple build system library.
  - Single header library and simple build process
  - Fully POSIX.1-2001 compatible (use `-DSTRICT_POSIX -D_POSIX_C_SOURCE=200112L` to try (`STRICT_POSIX` disable extension detection)).
  - Fully C99+GNU extensions compatible (gnu99)
- - Do not force user to do things in specific way (eg. do not provide some helper functions that implements fixed build pipeline, better to have ability call any command and have few macro that define default build commands)
+ - Do not force user to do things in specific way (e.g. do not provide some helper functions that implements fixed build pipeline, better to have ability call any command and have few macro that define default build commands)
  - Do no rely on shell scripts for doing anything
  - Provide minimal but simple API
  - Be properly documented
@@ -32,18 +32,19 @@ Compared with other *buildsystems* used for C it allows to use real code inside 
 # Supported platform
 
 * Full support
-  - `x86-64` `Linux`. This is main development platform. It requires 64bit libc, POSIX.1-2001 support and either glibc, musl libc or uclibc. Other libc can be supported by you would probably need to add detection for them and enable/disable enabled extensions. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires. This platform is tested on CI.
+  - `x86-64` `Linux`. This is main development platform. It requires 64bit libc, POSIX.1-2001 support and either glibc, musl libc or uclibc. Other libc can be supported but you would probably need to add detection for them and enable/disable extensions. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires. This platform is tested on CI.
   - `AArch64` `Linux`. Support is derived from x86-64 variant. Same set of requirements and limitations applies. This platform is tested on CI.
+  - `Riscv64` `Linux`. Support is derived from x86-64 variant. Same set of requirements and limitations applies. This platform does not have support in a test runner, but it should work. In theory at least.
   - `x86-64` `MacOS`. Support is derived from x86-64 Linux. It support some MacOS-specific extensions and some extensions from its libc. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires. This platform is tested on CI. NOTE: I does not have a way to test it on real hardware, so support may be a bit worse than on Linux but I try to keep it working.
   - `AArch64` `MacOS`. Support is derived from x86-64 variant. Same set of requirements and limitations applies. This platform is tested on CI. NOTE: I does not have a way to test it on real hardware, so support may be a bit worse than on Linux but I try to keep it working.
 * Partial support
   - `x86-64` `Windows`. WSL2 works, and you can use Linux builds there. Support is derived from x86-64 Linux.
   - `AArch64` `Windows`. WSL2 works, and you can use Linux builds there. Support is derived from AArch64 Linux.
 * Some support
-  - `x86-64` `Windows with Cygwin`. This platform is derived from x86-64 Linux. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires. ~This platform is tested on CI.~ NOTE: It is too often broken on CI because I does not have hardware to test it on and it has too many quirks with build itself. SO CI is disabled for now.
+  - `x86-64` `Windows with Cygwin`. This platform is derived from x86-64 Linux. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires. ~This platform is tested on CI.~ NOTE: It is too often broken on CI, and because I does not have hardware to test it on CI was disabled. Most errors are with cygwin itself, which I can not easily debug locally.
   - `x86-64` `BSD`. This platform is derived from x86-64 Linux. It does not have CI, but I try to support it, test runner fully support it. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires.
   - `AArch64` `BSD`. This platform is derived from x86-64 variant. It does not have CI, but I try to support it, test runner fully support it. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires.
-  - Any platform supporting `POSIX.1-2001`. It should work, but I can not guarantee it would work in all edge cases. All extensions are gated behind conditional compilation and are enabled only if platform is known to support them. You would probably need to add some detection logic and enable/disable extensions as fit for specific platform you are targeting. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires. This platform is tested on CI.
+  - Any platform supporting `POSIX.1-2001`. It should work, but I can not guarantee it would work in all edge cases. All extensions are gated behind conditional compilation and are enabled only if platform is known to support them. You would probably need to add some detection logic and enable/disable extensions as fit for specific platform you are targeting. As compiler you should use either gcc or clang. As far as I know no other compilers support all extensions this lib requires. This platform is tested on CI via STRICT_POSIX emulation mode.
 
 # How to use
 

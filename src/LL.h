@@ -102,6 +102,7 @@
 /// * [pl:ll:cbuild_ll_t*] Linked list object.
 #define cbuild_ll_clean(ll)                           \
 	do {                                                \
+		if ((ll)->head == NULL) break;                    \
 		typeof((ll)->head) __cbuild_ll_node;              \
 		while ((ll)->head->next != NULL) {                \
 			__cbuild_ll_node = (ll)->head->next;            \
