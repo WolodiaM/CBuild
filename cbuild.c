@@ -50,7 +50,7 @@ typedef enum test_status_t {
 	TEST_SKIPPED,         // Should be placed somewhere
 	TEST_MEMCHECK_FAILED, // Now errors can just continue
 	TEST_COMP_FAILED,     // Compilation failed
-	TEST_STATUS_COUNT = 5,
+	TEST_STATUS_COUNT,
 } test_status_t;
 static const char* TEST_STATUS_REPORTS[] = {
 	[TEST_SUCCEED]         = CBUILD_TERM_FG(CBUILD_TERM_GREEN)  "+"CBUILD_TERM_RESET,
@@ -68,10 +68,6 @@ enum {
 	TPL_AARCH64_LINUX_GLIBC_GCC,
 	TPL_AARCH64_LINUX_GLIBC_CLANG,
 	TPL_AARCH64_LINUX_MUSL_GCC,
-	TPL_X86_64_POSIX_GCC,
-	TPL_X86_64_POSIX_CLANG,
-	TPL_AARCH64_POSIX_GCC,
-	TPL_AARCH64_POSIX_CLANG,
 	TPL_X86_64_MACOS_GCC,
 	TPL_X86_64_MACOS_CLANG,
 	TPL_AARCH64_MACOS_GCC,
@@ -92,10 +88,6 @@ enum {
 	TPLM_AARCH64_LINUX_GLIBC_GCC   = TPL_MASK(TPL_AARCH64_LINUX_GLIBC_GCC),
 	TPLM_AARCH64_LINUX_GLIBC_CLANG = TPL_MASK(TPL_AARCH64_LINUX_GLIBC_CLANG),
 	TPLM_AARCH64_LINUX_MUSL_GCC    = TPL_MASK(TPL_AARCH64_LINUX_MUSL_GCC),
-	TPLM_X86_64_POSIX_GCC          = TPL_MASK(TPL_X86_64_POSIX_GCC),
-	TPLM_X86_64_POSIX_CLANG        = TPL_MASK(TPL_X86_64_POSIX_CLANG),
-	TPLM_AARCH64_POSIX_GCC         = TPL_MASK(TPL_AARCH64_POSIX_GCC),
-	TPLM_AARCH64_POSIX_CLANG       = TPL_MASK(TPL_AARCH64_POSIX_CLANG),
 	TPLM_X86_64_MACOS_GCC          = TPL_MASK(TPL_X86_64_MACOS_GCC),
 	TPLM_X86_64_MACOS_CLANG        = TPL_MASK(TPL_X86_64_MACOS_CLANG),
 	TPLM_AARCH64_MACOS_GCC         = TPL_MASK(TPL_AARCH64_MACOS_GCC),
@@ -106,23 +98,19 @@ enum {
 	TPLM_AARCH64_FREEBSD_GCC       = TPL_MASK(TPL_AARCH64_FREEBSD_GCC),
 	TPLM_AARCH64_FREEBSD_CLANG     = TPL_MASK(TPL_AARCH64_FREEBSD_CLANG),
 };
-_Static_assert(TPL_COUNT == 19, "Enum TPLM_* expects 19 test platforms.");
+_Static_assert(TPL_COUNT == 15, "Enum TPLM_* expects 19 test platforms.");
 #if defined(CBUILD_OS_LINUX)
 	#define EXE_NAME "run"
 	#if defined(__x86_64__)
 		const uint32_t TPLM_RUNNER_HOST =
 			TPLM_X86_64_LINUX_GLIBC_GCC   |
 			TPLM_X86_64_LINUX_GLIBC_CLANG |
-			TPLM_X86_64_LINUX_MUSL_GCC    |
-			TPLM_X86_64_POSIX_GCC         |
-			TPLM_X86_64_POSIX_CLANG;
+			TPLM_X86_64_LINUX_MUSL_GCC;
 	#elif defined(__aarch64__)
 		const uint32_t TPLM_RUNNER_HOST = 
 			TPLM_AARCH64_LINUX_GLIBC_GCC   |
 			TPLM_AARCH64_LINUX_GLIBC_CLANG |
-			TPLM_AARCH64_LINUX_MUSL_GCC    |
-			TPLM_AARCH64_POSIX_GCC         |
-			TPLM_AARCH64_POSIX_CLANG;
+			TPLM_AARCH64_LINUX_MUSL_GCC;
 	#endif
 #elif defined(CBUILD_OS_MACOS)
 	#define EXE_NAME "run"
@@ -592,10 +580,6 @@ static const char* TPL_NAMES[] = {
 	[TPL_AARCH64_LINUX_GLIBC_GCC]   = "aarch64-linux-glibc-gcc",
 	[TPL_AARCH64_LINUX_GLIBC_CLANG] = "aarch64-linux-glibc-clang",
 	[TPL_AARCH64_LINUX_MUSL_GCC]    = "aarch64-linux-musl-gcc",
-	[TPL_X86_64_POSIX_GCC]          = "x86_64-posix-gcc",
-	[TPL_X86_64_POSIX_CLANG]        = "x86_64-posix-clang",
-	[TPL_AARCH64_POSIX_GCC]         = "aarch64-posix-gcc",
-	[TPL_AARCH64_POSIX_CLANG]       = "aarch64-posix-clang",
 	[TPL_X86_64_MACOS_GCC]          = "x86_64-macos-gcc",
 	[TPL_X86_64_MACOS_CLANG]        = "x86_64-macos-clang",
 	[TPL_AARCH64_MACOS_GCC]         = "aarch64-macos-gcc",
@@ -845,108 +829,6 @@ test_status_t test_aarch64_linux_musl_gcc(test_case_t test) {
 	return test_case_run_simple(test, oname);
 }
 _Static_assert(TEST_STATUS_COUNT == 5, "Enum test_status_t expected to hold 5 statuses.");
-test_status_t test_x86_64_posix_gcc(test_case_t test) {
-	test_log_start("Running test case \"%s\"", test.file);
-	cbuild_log_info("Platform: Posix, Arch: x86_64, Compiler: gcc");
-	cbuild_log_trace("Building test \"%s\"...", test.file);
-	cbuild_cmd_t cmd = {0};
-	const char* fname =	cbuild_temp_sprintf(TEST_FOLDER"/%s_%s.c",
-		TPL_RUN_REGISTERED_GROUP, test.file);
-	const char* oname =
-		cbuild_temp_sprintf(BUILD_FOLDER"/test_x86_64_posix_gcc_%s_%s.run",
-			TPL_RUN_REGISTERED_GROUP, test.file);
-	cbuild_da_append(&cmd, "gcc");
-	test_cmd_append_cc_base(test, &cmd);
-	cbuild_da_append_many(&cmd, "-DCBUILD_API_DEFINED", "-DCBUILD_API_STRICT_POSIX");
-	cbuild_da_append_many(&cmd, "-o", oname);
-	cbuild_da_append(&cmd, fname);
-	if(!cbuild_cmd_run(&cmd)) {
-		test_log_failed("Test \"%s\" failed to build.", test.file);
-		cbuild_da_clear(&cmd);
-		return TEST_COMP_FAILED;
-	}
-	cbuild_log_trace("Test \"%s\" built successfully.", test.file);
-	cbuild_da_clear(&cmd);
-	return test_case_run_valgrind(test, oname);
-}
-_Static_assert(TEST_STATUS_COUNT == 5, "Enum test_status_t expected to hold 5 statuses.");
-test_status_t test_x86_64_posix_clang(test_case_t test) {
-	test_log_start("Running test case \"%s\"", test.file);
-	cbuild_log_info("Platform: Posix, Arch: x86_64, Compiler: clang");
-	cbuild_log_trace("Building test \"%s\"...", test.file);
-	cbuild_cmd_t cmd = {0};
-	const char* fname =	cbuild_temp_sprintf(TEST_FOLDER"/%s_%s.c",
-		TPL_RUN_REGISTERED_GROUP, test.file);
-	const char* oname =
-		cbuild_temp_sprintf(BUILD_FOLDER"/test_x86_64_posix_clang_%s_%s.run",
-			TPL_RUN_REGISTERED_GROUP, test.file);
-	cbuild_da_append(&cmd, "clang");
-	test_cmd_append_cc_base(test, &cmd);
-	test_cmd_append_clang_san(&cmd);
-	cbuild_da_append_many(&cmd, "-DCBUILD_API_DEFINED", "-DCBUILD_API_STRICT_POSIX");
-	cbuild_da_append_many(&cmd, "-o", oname);
-	cbuild_da_append(&cmd, fname);
-	if(!cbuild_cmd_run(&cmd)) {
-		test_log_failed("Test \"%s\" failed to build.", test.file);
-		cbuild_da_clear(&cmd);
-		return TEST_COMP_FAILED;
-	}
-	cbuild_log_trace("Test \"%s\" built successfully.", test.file);
-	cbuild_da_clear(&cmd);
-	return test_case_run_clang_san(test, oname);
-}
-_Static_assert(TEST_STATUS_COUNT == 5, "Enum test_status_t expected to hold 5 statuses.");
-test_status_t test_aarch64_posix_gcc(test_case_t test) {
-	test_log_start("Running test case \"%s\"", test.file);
-	cbuild_log_info("Platform: Posix, Arch: aarch64, Compiler: gcc");
-	cbuild_log_trace("Building test \"%s\"...", test.file);
-	cbuild_cmd_t cmd = {0};
-	const char* fname =	cbuild_temp_sprintf(TEST_FOLDER"/%s_%s.c",
-		TPL_RUN_REGISTERED_GROUP, test.file);
-	const char* oname =
-		cbuild_temp_sprintf(BUILD_FOLDER"/test_aarch64_posix_gcc_%s_%s.run",
-			TPL_RUN_REGISTERED_GROUP, test.file);
-	cbuild_da_append(&cmd, "gcc");
-	test_cmd_append_cc_base(test, &cmd);
-	cbuild_da_append_many(&cmd, "-DCBUILD_API_DEFINED", "-DCBUILD_API_STRICT_POSIX");
-	cbuild_da_append_many(&cmd, "-o", oname);
-	cbuild_da_append(&cmd, fname);
-	if(!cbuild_cmd_run(&cmd)) {
-		test_log_failed("Test \"%s\" failed to build.", test.file);
-		cbuild_da_clear(&cmd);
-		return TEST_COMP_FAILED;
-	}
-	cbuild_log_trace("Test \"%s\" built successfully.", test.file);
-	cbuild_da_clear(&cmd);
-	return test_case_run_valgrind(test, oname);
-}
-_Static_assert(TEST_STATUS_COUNT == 5, "Enum test_status_t expected to hold 5 statuses.");
-test_status_t test_aarch64_posix_clang(test_case_t test) {
-	test_log_start("Running test case \"%s\"", test.file);
-	cbuild_log_info("Platform: Posix, Arch: aarch64, Compiler: clang");
-	cbuild_log_trace("Building test \"%s\"...", test.file);
-	cbuild_cmd_t cmd = {0};
-	const char* fname =	cbuild_temp_sprintf(TEST_FOLDER"/%s_%s.c",
-		TPL_RUN_REGISTERED_GROUP, test.file);
-	const char* oname =
-		cbuild_temp_sprintf(BUILD_FOLDER"/test_aarch64_posix_clang_%s_%s.run",
-			TPL_RUN_REGISTERED_GROUP, test.file);
-	cbuild_da_append(&cmd, "clang");
-	test_cmd_append_cc_base(test, &cmd);
-	test_cmd_append_clang_san(&cmd);
-	cbuild_da_append_many(&cmd, "-DCBUILD_API_DEFINED", "-DCBUILD_API_STRICT_POSIX");
-	cbuild_da_append_many(&cmd, "-o", oname);
-	cbuild_da_append(&cmd, fname);
-	if(!cbuild_cmd_run(&cmd)) {
-		test_log_failed("Test \"%s\" failed to build.", test.file);
-		cbuild_da_clear(&cmd);
-		return TEST_COMP_FAILED;
-	}
-	cbuild_log_trace("Test \"%s\" built successfully.", test.file);
-	cbuild_da_clear(&cmd);
-	return test_case_run_clang_san(test, oname);
-}
-_Static_assert(TEST_STATUS_COUNT == 5, "Enum test_status_t expected to hold 5 statuses.");
 test_status_t test_x86_64_macos_gcc(test_case_t test) {
 	test_log_start("Running test case \"%s\"", test.file);
 	cbuild_log_info("Platform: MacOS, Arch: x86_64, Compiler: gcc");
@@ -1173,10 +1055,6 @@ static test_status_t (*TPL_RUNNERS[])(test_case_t test) = {
 	[TPL_AARCH64_LINUX_GLIBC_GCC]   = test_aarch64_linux_glibc_gcc,
 	[TPL_AARCH64_LINUX_GLIBC_CLANG] = test_aarch64_linux_glibc_clang,
 	[TPL_AARCH64_LINUX_MUSL_GCC]    = test_aarch64_linux_musl_gcc,
-	[TPL_X86_64_POSIX_GCC]          = test_x86_64_posix_gcc,
-	[TPL_X86_64_POSIX_CLANG]        = test_x86_64_posix_clang,
-	[TPL_AARCH64_POSIX_GCC]         = test_aarch64_posix_gcc,
-	[TPL_AARCH64_POSIX_CLANG]       = test_aarch64_posix_clang,
 	[TPL_X86_64_MACOS_GCC]          = test_x86_64_macos_gcc,
 	[TPL_X86_64_MACOS_CLANG]        = test_x86_64_macos_clang,
 	[TPL_AARCH64_MACOS_GCC]         = test_aarch64_macos_gcc,

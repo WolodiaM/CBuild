@@ -3,7 +3,7 @@
 #include "Common.h"
 #if defined(CBUILD_API_POSIX) && !CBUILD_DETECT_HAS_program_invocation_short_name && !CBUILD_DETECT_HAS_getprogname
 	extern const char* __progname;
-#endif // CBUILD_API_POSIX + ext check || CBUILD_API_STRICT_POSIX
+#endif // CBUILD_API_POSIX && !HAS program_invocation_short_name and getprogname
 CBUILDDEF const char* __cbuild_progname(void) {
 	#if defined(CBUILD_API_POSIX)
 		#if CBUILD_DETECT_HAS_program_invocation_short_name
@@ -12,7 +12,7 @@ CBUILDDEF const char* __cbuild_progname(void) {
 			return getprogname();
 		#else
 			return __progname;
-		#endif // HAS program_invocation_name and getprogname
+		#endif // HAS program_invocation_short_name and getprogname
 	#endif // CBUILD_API_*
 }
 CBUILDDEF void* __cbuild_memrchr(const void* s, int c, size_t n) {

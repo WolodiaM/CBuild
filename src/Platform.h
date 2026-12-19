@@ -155,13 +155,16 @@
 	#if defined(CBUILD_OS_LINUX)
 		#include <sys/prctl.h>
 		// This need to be done after including "features.h"
-		#if defined(__GLIBC__)
-			#define CBUILD_OS_LINUX_GLIBC
-		#elif defined(__UCLIBC__)
-			#define CBUILD_OS_LINUX_UCLIBC
-		#else // Either not known or not detectable (musl)
-			#define CBUILD_OS_LINUX_UNKNOWN
-		#endif // Libc select
+		#if !defined(CBUILD_OS_LINUX_LIBC_DEFINED)
+			#if defined(__GLIBC__)
+				#define CBUILD_OS_LINUX_GLIBC
+			#elif defined(__UCLIBC__)
+				#define CBUILD_OS_LINUX_UCLIBC
+			#else // Either not known or not detectable (musl)
+				#define CBUILD_OS_LINUX_UNKNOWN
+			#endif // Libc select
+			#define CBUILD_OS_LINUX_LIBC_DEFINED
+		#endif // !CBUILD_OS_LINUX_LIBC_DEFINED
 	#endif // CBUILD_OS_LINUX
 	/// Process handle
 	typedef pid_t cbuild_proc_t;

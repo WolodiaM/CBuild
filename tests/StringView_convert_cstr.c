@@ -9,7 +9,7 @@ int main(void) {
 	// CBuild_sv_to_temp_cstr
 	cbuild_temp_malloc(0);
 	cbuild_temp_reset(0);
-	void* temp_base = __cbuild_temp_arena.base;
+	void* temp_base = g_cbuild_temp_arena.base;
 	const char* cstr2 = cbuild_sv_to_temp_cstr(sv);
 	TEST_ASSERT_STREQ(reference, cstr2, "Conversion to c-string failed"
 		TEST_EXPECT_MSG(s), reference, cstr2);
