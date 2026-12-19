@@ -8,7 +8,7 @@
 #include "FS.h"
 #include "Command.h"
 CBUILDDEF void __cbuild_int_compile_mark_exec(const char* file);
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF void __cbuild_int_compile_mark_exec(const char* file) {
 		if(chmod(file, S_IRUSR | S_IWUSR | S_IXUSR | S_IRGRP | S_IXGRP | S_IROTH |
 				S_IXOTH) != 0) {
@@ -74,7 +74,7 @@ CBUILDDEF void __cbuild_selfrebuild(int argc, char** argv,
 	}
 	exit(0);
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF int cbuild_compare_mtime(const char* output, const char* input) {
 		struct stat statbuff;
 		if(stat(input, &statbuff) < 0) {

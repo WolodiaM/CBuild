@@ -4,6 +4,7 @@
 //! License: `GPL-3.0-or-later`.
 
 #include "Common.h"
+#include "Detect.h"
 #include "StringView-forward.h"
 
 /// Arena allocator state.
@@ -25,18 +26,16 @@ typedef struct cbuild_arena_t {
 		size_t max_pointer;
 	#endif // CBUILD_PROFILER
 } cbuild_arena_t;
-#if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L) || \
-	(defined (__cplusplus) && __cplusplus >= 201103L) || \
-	defined(_GCC_MAX_ALIGN_T) || defined(__DEFINED_max_align_t)
+#if CBUILD_DETECT_HAS_max_align_t
 	/// max_align_t for CBuild. In case of max_align_t found it just mirror what
 	/// clang does because gcc has some special cases for 32-bit systems.
 	typedef max_align_t cbuild_max_align_t;
 #else
-	typedef union cbuild_max_align_t {
+	typedef struct cbuild_max_align_t {
 		long long ll __attribute__((__aligned__(__alignof__(long long))));;
 		long double ldb __attribute__((__aligned__(__alignof__(long double))));;
 	} cbuild_max_align_t;
-#endif // Extension check
+#endif // HAS max_align_t
 /// Reallocate arena base to new size.
 ///
 /// If old base is `NULL` then new memory will be allocated.

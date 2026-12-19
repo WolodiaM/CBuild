@@ -56,9 +56,9 @@ CBUILDDEF void cbuild_flag_set_option(enum cbuild_flag_options_t option, ...) {
 	}
 	va_end(args);
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF unsigned short __cbuild_flag_term_width(void) {
-		#if defined(TIOCGWINSZ)
+		#if CBUILD_DETECT_HAS_TIOCGWINSZ
 			cbuild_fd_t fd = cbuild_fd_open_read("/dev/tty");
 			if (fd == CBUILD_INVALID_FD) return 80;
 			struct winsize w;

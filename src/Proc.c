@@ -4,7 +4,7 @@
 #include "Common.h"
 #include "Log.h"
 #include "Span.h"
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF int cbuild_proc_wait_code(cbuild_proc_t proc) {
 		if(proc == CBUILD_INVALID_PROC) {
 			return INT_MIN;
@@ -82,55 +82,8 @@
 		return kill(proc, 0) <= 0;
 	}
 	CBUILDDEF cbuild_proc_ptr_t cbuild_proc_malloc(size_t n) {
-		// Reasoning: Tooo big benefits
-		#if defined(MAP_ANONYMOUS) // Also used on strict POSIX
-			void* ptr =
-				mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-		#elif defined(MAP_ANON) // Also used on strict POSIX
-			void* ptr =
-				mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0);
-		#else // Strict POSIX fallback
-			int (*shm_open)(const char* name, int oflag, mode_t mode) =
-				(int (*)(const char*, int, mode_t))dlsym(RTLD_DEFAULT, "shm_open");
-			if(shm_open == NULL) {
-				if(!dlopen("librt.so", RTLD_LAZY | RTLD_GLOBAL)) {
-					if(!dlopen("librt.so.1", RTLD_LAZY | RTLD_GLOBAL)) {
-						CBUILD_UNREACHABLE("libc dont expose 'shm_open' and librt not found!");
-					}
-				}
-				shm_open = (int (*)(const char*, int, mode_t))dlsym(RTLD_DEFAULT, "shm_open");
-			}
-			int (*shm_unlink)(const char* name) =
-				(int (*)(const char*))dlsym(RTLD_DEFAULT, "shm_unlink");
-			int shmemfd = shm_open("/cbuild-proc-malloc-shmem", O_CREAT | O_RDWR, S_IRUSR | S_IWUSR);
-			if(shmemfd == -1) {
-				return (cbuild_proc_ptr_t) {
-					.ptr = NULL, .size = 0
-				};
-			}
-			if(ftruncate(shmemfd, (long)n) == -1) {
-				shm_unlink("/cbuild-proc-malloc-shmem");
-				close(shmemfd);
-				return (cbuild_proc_ptr_t) {
-					.ptr = NULL, .size = 0
-				};
-			}
-			void* ptr =
-				mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED, shmemfd, 0);
-			if(ptr == MAP_FAILED) {
-				close(shmemfd);
-				shm_unlink("/cbuild-proc-malloc-shmem");
-				return (cbuild_proc_ptr_t) {
-					.ptr = NULL, .size = 0
-				};
-			} else {
-				close(shmemfd);
-				shm_unlink("/cbuild-proc-malloc-shmem");
-				return (cbuild_proc_ptr_t) {
-					.ptr = ptr, .size = n
-				};
-			}
-		#endif // Extension check
+		void* ptr =
+			mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
 		if(ptr == MAP_FAILED) {
 			return (cbuild_proc_ptr_t) {
 				.ptr = NULL, .size = 0
@@ -171,10 +124,9 @@ CBUILDDEF bool cbuild_procs_wait(cbuild_proclist_t procs) {
 	}
 	return ret;
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF int cbuild_nproc(void) {
-		// Reasoning: no alternatives are available and benefits are high-enough to go slightly off-spec
-		#if defined(_SC_NPROCESSORS_ONLN) // Also used on strict POSIX
+		#if CBUILD_DETECT_HAS__SC_NPROCESSORS_ONLN
 			return abs((int)sysconf(_SC_NPROCESSORS_ONLN));
 		#else
 			return 1;

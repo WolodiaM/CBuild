@@ -1,266 +1,10 @@
 #pragma once // For LSP 
-//! This file provides OS-selection logic, includes and some general utilities.
+//! This file provides some common utilities and configuration defines.
 //!
 //! License: `GPL-3.0-or-later`.
-//! 
-//! ::: note
-//! CBuild should be first header included in translation unit. On `CBUILD_API_POSIX`
-//! it defines `_GNU_SOURCE`.
-//! :::
 
-//! # Compiler defines [line:cbuild-cc-defines]
-//!
-//! Valid compilers:
-//!
-//! - `CBUILD_CC_CLANG` - clang or its derivative.
-//! - `CBUILD_CC_GCC` - gcc or its derivative.
-//!
-//! ::: note
-//! This selection can be overridden by manually defining valid compiler and `CBUILD_CC_DEFINED`.
-//! :::
-//!
-//! Several compiler extensions are required from supported compiler:
-//!
-//! - Binary literals support (`0b`) either trough c standard (c23+) or as extension.
-//! - Attributes trough `__attribute__((...))` syntax, some are supported trough `[[...]]` syntax if support is detected 
-//!   * deprecated.
-//!   * format.
-//!   * noreturn.
-//!   * falltrough.
-//! - Unnamed structs/enums/unions.
-//! - typeof.
-//! - `__VA_OPT__`.
-//! - GNU statement expressions `({...})`.
-//! - `__auto_type`.
-//!
-//! Explicitly unsupported compilers:
-//!
-//! - TCC - no statement expression (at least).
-//! - MSVC - no extensions at all.
-//!
-//! # Debug
-//!
-//! By default CBuild provides _debug_ logging from most of its modules. All logging goes
-//! trough `cbuild_log`, so if your app does no need any messages in terminal you can
-//! disable CBuild's logger (which will hide all messages).
-
-//@ cbuild-cc-defines
-#if !defined(CBUILD_CC_DEFINED)
-	#if defined(__clang__)
-		#define CBUILD_CC_CLANG
-	#elif defined(__TINYC__)
-		#error "You are trying to compile CBuild with TinyC compiler. This compile is not supported. It should support 'gnu99' extensions, including binary literals; attributes; unnamed (anonymous) structs, enums, unions; typeof; __VA_OPT__; statement expressions."
-	#elif defined(__GNUC__)
-		#define CBUILD_CC_GCC
-	#elif defined(_MSC_VER)
-		#error "You are trying to compile CBuild with MSVC compiler. It does not support 'gnu99' extensions, including binary literals; attributes; unnamed (anonymous) structs, enums, unions; typeof; __VA_OPT__; statement expressions."
-	#else
-		#error "This compile is unsupported. If it supports 'gnu99' standard with extensions, including binary literals; attributes; unnamed (anonymous) structs, enums, unions; typeof; __VA_OPT__; statement expressions; then you can simply add a check to this block for it. Additionally you would need to extend definiton of CBUILD_CC in Compile.h module to support this compiler properly."
-	#endif // Compiler check
-	#define CBUILD_CC_DEFINED
-#endif // !CBUILD_CC_DEFINNED
-
-//! # OS defines [line:cbuild-os-defines]
-//!
-//! Valid OSes:
-//!
-//! - `CBUILD_OS_LINUX` - Any desktop Linux (excluding Android or ChromeOS for example).
-//! - `CBUILD_OS_MACOS` - MacOS.
-//! - `CBUILD_OS_BSD` - Any desktop BSD.
-//! - `CBUILD_OS_UNIX` - Generic Unix, should support at least POSIX.1-2001.
-//! - `CBUILD_OS_WINDOWS` - Windows.
-//!
-//! Also, there are some auxiliary OS checks, valid values are:
-//!
-//! - `CBUILD_OS_WINDOWS`:
-//!   * `CBUILD_OS_WINDOWS_CYGWIN `- Windows under Cygwin.
-//! - `CBUILD_OS_LINUX`:
-//!   * `CBUILD_OS_LINUX_GLIBC` - Linux with glibc.
-//!   * `CBUILD_OS_LINUX_UCLIBC` - Linux with uclibc.
-//!   * `CBUILD_OS_LINUX_MUSL` - Linux with musl (fallback, because musl provides no way of detection).
-
-//@ cbuild-os-defines
-#if !defined(CBUILD_OS_DEFINED)
-	#if defined(__linux__) || defined(linux) || defined(__linux)
-		#define CBUILD_OS_LINUX
-	#elif defined(__APPLE__) || defined(__MACH__)
-		#define CBUILD_OS_MACOS
-	#elif defined(__FreeBSD__) || \
-		defined(__NetBSD__) || defined(__NETBSD__) || \
-		defined(__OpenBSD__) || \
-		defined(__DragonFly__)
-		#define CBUILD_OS_BSD
-	#elif defined(__CYGWIN__) || defined(__cygwin__)
-		#define CBUILD_OS_WINDOWS
-		#define CBUILD_OS_WINDOWS_CYGWIN
-	#elif defined(__unix__) || defined(unix) || defined(__unix)
-		#define CBUILD_OS_UNIX
-	#elif defined(_WIN32) || defined(_WIN64) || defined(__MINGW32__) || defined(__MINGW64__)
-		#define CBUILD_OS_WINDOWS
-	#else
-		#error "This OS is unsupported by CBuild. If it supports POSIX.1-2001 you can simply add check for it to a list of checks here. If not you should add a check for OS and a macro for its API and then implement OS/API specifc parts of CBuild."
-	#endif // OS detect
-	// TODO: Android and IOS
-#endif // !CBUILD_OS_DEFINED
-
-//! # API defines [line:cbuild-api-defines]
-//!
-//! Valid APIs:
-//!
-//! - `CBUILD_API_POSIX`.
-//!   POSIX.1-2001 (`_POSIX_C_SOURCE == 200112L`). 
-//!   Any detected extension can be used.
-//!   Permorms detection for extensions on MacOS, BSD, Linux.
-//!   Default for:
-//!   * `CBUILD_OS_LINUX`
-//!   * `CBUILD_OS_MACOS`
-//!   * `CBUILD_OS_BSD`
-//!   * `CBUILD_OS_WINDOWS_CYGWIN`
-//! - `CBUILD_API_STRICT_POSIX`
-//!   POSIX.1-2001 (`_POSIX_C_SOURCE == 200112L`). 
-//!   Only three extension are used and one extension type is considered: 
-//!   * `MAP_ANON/MAP_ANONYMOUS`. If none is available fallabck to `shm_open` is provided but needs `dlopen` and `dlsym` provided.
-//!   * `sysconf(_SC_NPROCESSORS_ONLN)`. Literal `1` is used as fallback.
-//!   * `ioctl` and `TIOCGWINSZ`.
-//!   * Newer POSIX versions can be used if detected.
-//! - `CBUILD_API_WINAPI`
-//!   WinAPI and possibly NT API.
-//!   Not implemented for now.
-
-//@ cbuild-api-defines
-#if !defined(CBUILD_API_DEFINED)
-	#if defined(CBUILD_OS_LINUX) || defined(CBUILD_OS_MACOS) || defined(CBUILD_OS_BSD)
-		#define CBUILD_API_POSIX
-	#elif defined(CBUILD_OS_UNIX)
-		#define CBUILD_API_STRICT_POSIX
-	#elif defined(CBUILD_OS_WINDOWS_CYGWIN)
-		#define CBUILD_API_POSIX
-	#elif defined(CBUILD_OS_WINDOWS)
-		#define CBUILD_API_WINAPI
-		#error "WinAPI is unsupported!"
-	#else
-		// TODO: Android/IOS/ChromeOS/IPadOS
-		#error "This OS is not known by CBuild. If it supports POSIX.1-2001 you can simply add check for it's OS to a list of OS checks and define appropriate API macro there. If not you should add a check for OS and a macro for its API and then implement OS/API specifc parts of CBuild."
-	#endif // API select
-#endif // !CBUILD_API_DEFINED
-//! # Platform selector [line:cbuild-platform-selector]
-//!
-//! This selector include platform-specific headers and configures platforms's libc.
-
-//@ cbuild-platform-selector
-#if defined(CBUILD_API_POSIX)
-	// Use GNU extentions if possible
-	#if !defined(_GNU_SOURCE)
-		#define _GNU_SOURCE
-	#endif // _GNU_SOURCE
-	// Platform include
-	#include <dirent.h>
-	#include <dlfcn.h>
-	#include <errno.h>
-	#include <fcntl.h>
-	#include <termios.h>
-	#include <signal.h>
-	#include <sys/mman.h>
-	#include <sys/stat.h>
-	#include <sys/time.h>
-	#include <sys/types.h>
-	#include <sys/wait.h>
-	#include <sys/ioctl.h>
-	#include <unistd.h>
-	#if defined(CBUILD_OS_MACOS)
-		#include <crt_externs.h>
-	#endif // CBUILD_OS_MACOS
-	#if defined(CBUILD_OS_LINUX)
-		#if defined(__GLIBC__)
-			#define CBUILD_OS_LINUX_GLIBC
-		#elif defined(__UCLIBC__)
-			#define CBUILD_OS_LINUX_UCLIBC
-		#else // Assume musl
-			#define CBUILD_OS_LINUX_MUSL
-		#endif // Libc select
-		#include <sys/prctl.h>
-	#endif // CBUILD_OS_LINUX
-	/// Process handle
-	typedef pid_t cbuild_proc_t;
-	/// Invalid process handle
-	#define CBUILD_INVALID_PROC -1
-	/// File descriptor
-	typedef int cbuild_fd_t;
-	/// Invalid file descriptor
-	#define CBUILD_INVALID_FD -1
-	/// Directory descriptor
-	typedef DIR* cbuild_dir_t;
-	/// Invalid directory descriptor
-	#define CBUILD_INVALID_DIR NULL
-	/// Additional error value for pointers (when error and not found are separate cases)
-	#define CBUILD_PTR_ERR (void*)((intptr_t)-1)
-	/// Handle for dynamic library
-	typedef void* cbuild_dlib_t;
-#elif defined(CBUILD_API_STRICT_POSIX)
-	#if !defined(_POSIX_C_SOURCE)
-		#define _POSIX_C_SOURCE 200112L
-	#endif
-	// Platform includes
-	#include <dirent.h>
-	#include <dlfcn.h>
-	#include <errno.h>
-	#include <fcntl.h>
-	#include <termios.h>
-	#include <signal.h>
-	#include <sys/mman.h>
-	#include <sys/stat.h>
-	#include <sys/time.h>
-	#include <sys/types.h>
-	#include <sys/wait.h>
-	#include <sys/ioctl.h>
-	#include <unistd.h>
-	// Process and file handles
-	typedef pid_t cbuild_proc_t;
-	#define CBUILD_INVALID_PROC -1
-	typedef int cbuild_fd_t;
-	#define CBUILD_INVALID_FD -1
-	/// Directory descriptor
-	typedef DIR* cbuild_dir_t;
-	/// Invalid directory descriptor
-	#define CBUILD_INVALID_DIR NULL
-	// For pointer errors
-	#define CBUILD_PTR_ERR (void*)((intptr_t)-1)
-	/// Handle for dynamic library
-	typedef void* cbuild_dlib_t;
-#elif defined(CBUILD_API_WINAPI)
-	// Platform includes
-	#define WIN32_LEAN_AND_MEAN
-	#include <windows.h>
-	#include <io.h>
-	/// Process handle
-	typedef HANDLE cbuild_proc_t;
-	/// Invalid process handle
-	#define CBUILD_INVALID_PROC ((HANDLE)(intptr_t)-1)
-	/// File descriptor
-	typedef HANDLE cbuild_fd_t;
-	/// Invalid file descriptor
-	#define CBUILD_INVALID_FD ((HANDLE)(intptr_t)-1)
-	/// Additional error value for pointers (when error and not found are separate cases)
-	#define CBUILD_PTR_ERR (void*)((intptr_t)-1)
-	/// Handle for dynamic library
-	typedef HINSTANCE cbuild_dlib_t;
-#endif // CBUILD_API_*
-
-//! # Normal platform-independent includes [lines:cbuild-includes]
-
-//@ cbuild-includes
-#include <ctype.h>
-#include <inttypes.h>
-#include <limits.h>
-#include <stdarg.h>
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-#include <regex.h> // mingw seems to provide it too
+#include "Platform.h"
+#include "Detect.h"
 
 //! # Configuration values [line:cbuild-configuration]
 //!
@@ -359,48 +103,32 @@
 #define __CBUILD_XCONCAT(a, b)   __CBUILD_CONCAT(a, b)
 #define __CBUILD_EXPAND(a)       a
 // Attributes
-#if defined(__has_c_attribute)
-	#if __has_c_attribute(deprecated)
-		#define CBUILD_ATTR_DEPRECATED(msg, decl) [[deprecated(msg)]] decl
-	#else
-		#define CBUILD_ATTR_DEPRECATED(msg, decl) decl __attribute__((deprecated(msg)))
-	#endif //__has_c_attribute(deprecated)
+#if __cbuild_has_c_attribute(deprecated)
+	#define CBUILD_ATTR_DEPRECATED(msg, decl) [[deprecated(msg)]] decl
 #else
 	#define CBUILD_ATTR_DEPRECATED(msg, decl) decl __attribute__((deprecated(msg)))
-#endif // defined(__has_c_attribute)
-#if defined(__has_c_attribute)
-	#if __has_c_attribute(noreturn)
-		#define CBUILD_ATTR_NORETURN(decl) [[noreturn]] decl
-	#else
-		#define CBUILD_ATTR_NORETURN(decl) decl __attribute__((noreturn))
-	#endif // __has_c_attribute(noreturn)
+#endif //__cbuild_has_c_attribute(deprecated)
+#if __cbuild_has_c_attribute(noreturn)
+	#define CBUILD_ATTR_NORETURN(decl) [[noreturn]] decl
 #else
 	#define CBUILD_ATTR_NORETURN(decl) decl __attribute__((noreturn))
-#endif // defined(__has_c_attribute)
-#if defined(__has_c_attribute)
-	#if __has_c_attribute(fallthrough)
-		#define CBUILD_ATTR_FALLTHROUGH() [[fallthrough]] 
-	#else
-		#define CBUILD_ATTR_FALLTHROUGH() __attribute__((fallthrough))
-	#endif // __has_c_attribute(fallthrough)
+#endif // __cbuild_has_c_attribute(noreturn)
+#if __cbuild_has_c_attribute(fallthrough)
+	#define CBUILD_ATTR_FALLTHROUGH() [[fallthrough]] 
 #else
 	#define CBUILD_ATTR_FALLTHROUGH() __attribute__((fallthrough))
-#endif // defined(__has_c_attribute)
+#endif // __cbuild_has_c_attribute(fallthrough)
 #define __CBUILD_ATTR_ADD1_0 1
 #define __CBUILD_ATTR_ADD1_1 2
 #define __CBUILD_ATTR_ADD1_2 3
 #define __CBUILD_ATTR_ADD1_3 4
 #define __CBUILD_ATTR_ADD1_4 5
 #define __CBUILD_ATTR_ADD1_5 6
-#if defined(__has_c_attribute)
-	#if __has_c_attribute(gnu::format)
-		#define CBUILD_ATTR_PRINTF(arg, decl) [[gnu::format(printf, arg, __CBUILD_XCONCAT(__CBUILD_ATTR_ADD1_, arg))]] decl
-	#else
-		#define CBUILD_ATTR_PRINTF(arg, decl) decl __attribute__((format(printf, arg, __CBUILD_XCONCAT(__CBUILD_ATTR_ADD1_, arg))))
-	#endif // __has_c_attribute(gnu::format)
+#if __cbuild_has_c_attribute(gnu::format)
+	#define CBUILD_ATTR_PRINTF(arg, decl) [[gnu::format(printf, arg, __CBUILD_XCONCAT(__CBUILD_ATTR_ADD1_, arg))]] decl
 #else
 	#define CBUILD_ATTR_PRINTF(arg, decl) decl __attribute__((format(printf, arg, __CBUILD_XCONCAT(__CBUILD_ATTR_ADD1_, arg))))
-#endif // defined(__has_c_attribute)
+#endif // __cbuild_has_c_attribute(gnu::format)
 // Allocator hooks
 #ifndef CBUILD_CUSTOM_ALLOC
 	#define __CBUILD_MALLOC(size)       malloc(size)
@@ -450,27 +178,16 @@
 /// * [pl:...:format string] Printf-style format string and its arguments.
 CBUILD_ATTR_NORETURN(CBUILDDEF void __cbuild_assert(const char* file, unsigned int line,
 		const char* func, const char* expr, ...));
-#if defined(__has_include) 
-	#if __has_include(<stdcountof.h>)
-		#include <stdcountof.h>
-		/// Get length of array whose size is know at compile-time.
-		/// if `__has_include(<stdcountof.h>)` is true, this will just alias to
-		/// `countof` directly.
-		///
-		/// * [pl:array:any*] Array, not just a pointer.
-		///
-		/// [r:size_t] Length of an array in elements.
-		#define cbuild_arr_len(array) countof(array)
-	#else
-		/// Get length of array whose size is know at compile-time.
-		/// if `__has_include(<stdcountof.h>)` is true, this will just alias to
-		/// `countof` directly.
-		///
-		/// * [pl:array:any*] Array, not just a pointer.
-		///
-		/// [r:size_t] Length of an array in elements.
-		#define cbuild_arr_len(array) (sizeof(array) / sizeof((array)[0]))
-	#endif // __has_include(<stdcountof.h>)
+#if CBUILD_DETECT_HAS_countof
+	#include <stdcountof.h>
+	/// Get length of array whose size is know at compile-time.
+	/// if `__has_include(<stdcountof.h>)` is true, this will just alias to
+	/// `countof` directly.
+	///
+	/// * [pl:array:any*] Array, not just a pointer.
+	///
+	/// [r:size_t] Length of an array in elements.
+	#define cbuild_arr_len(array) countof(array)
 #else
 	/// Get length of array whose size is know at compile-time.
 	/// if `__has_include(<stdcountof.h>)` is true, this will just alias to
@@ -480,7 +197,7 @@ CBUILD_ATTR_NORETURN(CBUILDDEF void __cbuild_assert(const char* file, unsigned i
 	///
 	/// [r:size_t] Length of an array in elements.
 	#define cbuild_arr_len(array) (sizeof(array) / sizeof((array)[0]))
-#endif // defined(__has_include)
+#endif // HAS countof
 /// Get element from array with bound checking (array size should be know at compile-time)
 /// Abort execution if index is out of bounds.
 ///

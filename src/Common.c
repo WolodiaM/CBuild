@@ -1,32 +1,22 @@
 //! License: `GPL-3.0-or-later`.
 
 #include "Common.h"
-#if defined(CBUILD_API_STRICT_POSIX) || (defined(CBUILD_API_POSIX) && ( \
-			(defined(CBUILD_OS_LINUX) && \
-				!(defined(CBUILD_OS_LINUX_GLIBC) || defined(CBUILD_OS_LINUX_MUSL))) || \
-			defined(CBUILD_OS_MACOS) || \
-			defined(CBUILD_OS_BSD) || \
-			defined(CBUILD_OS_WINDOWS_CYGWIN)))
+#if defined(CBUILD_API_POSIX) && !CBUILD_DETECT_HAS_program_invocation_short_name && !CBUILD_DETECT_HAS_getprogname
 	extern const char* __progname;
 #endif // CBUILD_API_POSIX + ext check || CBUILD_API_STRICT_POSIX
 CBUILDDEF const char* __cbuild_progname(void) {
 	#if defined(CBUILD_API_POSIX)
-		#if defined(CBUILD_OS_LINUX_GLIBC) || defined(CBUILD_OS_LINUX_MUSL) || \
-			defined(CBUILD_OS_WINDOWS_CYGWIN)
+		#if CBUILD_DETECT_HAS_program_invocation_short_name
 			return program_invocation_short_name;
-		#elif defined(CBUILD_OS_BSD) || defined(CBUILD_OS_MACOS)
+		#elif CBUILD_DETECT_HAS_getprogname
 			return getprogname();
 		#else
 			return __progname;
-		#endif // CBUILD_OS_*
-	#elif defined(CBUILD_API_STRICT_POSIX)
-		return __progname;
+		#endif // HAS program_invocation_name and getprogname
 	#endif // CBUILD_API_*
 }
 CBUILDDEF void* __cbuild_memrchr(const void* s, int c, size_t n) {
-	#if defined(CBUILD_API_POSIX) && ( \
-			defined(CBUILD_OS_LINUX_GLIBC) || defined(CBUILD_OS_LINUX_MUSL) || defined(CBUILD_OS_LINUX_UCLIBC) || \
-			defined(CBUILD_OS_BSD))
+	#if CBUILD_DETECT_HAS_memrchr
 		return memrchr(s, c, n);
 	#else
 		char* chrptr = (char*)s;
@@ -40,14 +30,11 @@ CBUILDDEF void* __cbuild_memrchr(const void* s, int c, size_t n) {
 		chrptr = NULL;
 	loop_end:
 		return chrptr;
-	#endif // Extension check
+	#endif // HAS memrchr
 }
 CBUILDDEF void* __cbuild_memmem(const void* haystack, size_t hsize,
 	const void* needle, size_t nsize) {
-	#if defined(CBUILD_API_POSIX) && ( \
-			defined(CBUILD_OS_LINUX_GLIBC) || defined(CBUILD_OS_LINUX_MUSL) || defined(CBUILD_OS_LINNUX_UCLIBC) || \
-			defined(CBUILD_OS_BSD) || \
-			defined(CBUILD_OS_MACOS))
+	#if CBUILD_DETECT_HAS_memmem
 		return memmem(haystack, hsize, needle, nsize);
 	#else
 		if (hsize < nsize) return NULL;
@@ -63,7 +50,7 @@ CBUILDDEF void* __cbuild_memmem(const void* haystack, size_t hsize,
 			rem--;
 		}
 		return NULL;
-	#endif // Extension check
+	#endif // HAS memmem
 }
 CBUILDDEF void __cbuild_assert(const char* file, unsigned int line, const char* func,
 	const char* expr, ...) {
@@ -77,7 +64,7 @@ CBUILDDEF void __cbuild_assert(const char* file, unsigned int line, const char* 
 	__CBUILD_FLUSH();
 	abort();
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF uint64_t cbuild_time_nanos(void) {
 		struct timespec t;
 		clock_gettime(CLOCK_MONOTONIC, &t);

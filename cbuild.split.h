@@ -1,5 +1,7 @@
 #ifndef __CBUILD_H__
 #define __CBUILD_H__
+#include "src/Platform.h"
+#include "src/Detect.h"
 #include "src/Common.h"
 #include "src/Version.h"
 #include "src/Term.h"

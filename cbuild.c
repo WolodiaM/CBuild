@@ -1382,6 +1382,8 @@ bool amalgamate(void) {
 	cbuild_sb_append_cstr(&output, "#ifndef __CBUILD_H__\n");
 	cbuild_sb_append_cstr(&output, "#define __CBUILD_H__\n");
 	const char* headers[] = {
+		SOURCE_DIR"/Platform.h",
+		SOURCE_DIR"/Detect.h",
 		SOURCE_DIR"/Common.h",
 		SOURCE_DIR"/Version.h",
 		SOURCE_DIR"/Term.h",
@@ -1424,6 +1426,8 @@ bool amalgamate(void) {
 	cbuild_sb_append_cstr(&output, "#endif // __CBUILD_H__\n");
 	cbuild_sb_append_cstr(&output, "#ifdef CBUILD_IMPLEMENTATION\n");
 	const char* sources[] = {
+		"", // Platform.h
+		"", // Detect.h
 		SOURCE_DIR"/Common.c",
 		"", // Version.h
 		SOURCE_DIR"/Term.c",

@@ -6,7 +6,7 @@
 #include "DynArray.h"
 #include "Log.h"
 #include "Temp.h"
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF bool cbuild_fd_close(cbuild_fd_t fd) {
 		if(fd == CBUILD_INVALID_FD) {
 			cbuild_log_error("Invalid file descriptor passed to close, error: \"%s\"",
@@ -173,7 +173,7 @@ CBUILDDEF bool cbuild_file_copy(const char* src, const char* dst) {
 	__CBUILD_FREE(tmp_buff);
 	return true;
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF bool cbuild_file_move(const char* src, const char* dst) {
 		if(rename(src, dst) == 0) {
 			return true;
@@ -189,7 +189,7 @@ CBUILDDEF bool cbuild_file_check(const char* path) {
 	struct stat statbuff;
 	return stat(path, &statbuff) == 0;
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF bool cbuild_file_remove(const char* path) {
 		if(unlink(path) < 0) {
 			cbuild_log_error("Could not remove file \"%s\", error: \"%s\"",
@@ -280,7 +280,7 @@ CBUILDDEF bool cbuild_dir_move(const char* src, const char* dst) {
 	}
 	return cbuild_dir_remove(src);
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF bool __cbuild_fs_rmdir(const char* path) {
 		int stat = rmdir(path);
 		if(stat < 0) {
@@ -352,7 +352,7 @@ CBUILDDEF bool cbuild_dir_list(const char* path, cbuild_pathlist_t* elements) {
 	if (ret == -1) return false;
 	return true;
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF cbuild_dir_t cbuild_dir_open(const char* path) {
 		cbuild_dir_t dir = opendir(path);
 		if (dir == CBUILD_INVALID_DIR) {
@@ -458,10 +458,9 @@ CBUILDDEF bool cbuild_dir_walk_opt(const char* path, cbuild_dir_walk_func_t func
 	cbuild_da_clear(&tmp_path);
 	return ret;
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF char* cbuild_dir_current(void) {
-		#if defined(CBUILD_API_POSIX) && \
-			(defined(CBUILD_OS_LINUX_GLIBC) || defined(CBUILD_OS_LINUX_MUSL))
+		#if CBUILD_DETECT_HAS_get_current_dir_name
 			char* tmp = get_current_dir_name();
 			size_t len = strlen(tmp);
 			char* ret = __CBUILD_MALLOC(len + 1);
@@ -471,8 +470,7 @@ CBUILDDEF bool cbuild_dir_walk_opt(const char* path, cbuild_dir_walk_func_t func
 		#else
 			size_t size;
 			long path_max = pathconf(".", _PC_PATH_MAX);
-			if (path_max == -1) size = 1024;
-			else if (path_max > 10240) size = 10240;
+			if (path_max == -1) size = 4096;
 			else size = (size_t)path_max;
 			while(true) {
 				char* buf = __CBUILD_MALLOC(size);
@@ -490,7 +488,7 @@ CBUILDDEF bool cbuild_dir_walk_opt(const char* path, cbuild_dir_walk_func_t func
 				}
 			}
 			return NULL;
-		#endif // Extension check
+		#endif // HAS get_current_dir_name
 	}
 	CBUILDDEF bool cbuild_dir_set_current(const char* path) {
 		if(chdir(path) < 0) {
@@ -508,7 +506,7 @@ CBUILDDEF void cbuild_pathlist_clear(cbuild_pathlist_t* list) {
 	}
 	cbuild_da_clear(list);
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	CBUILDDEF bool __cbuild_dir_create(const char* path_, bool inplace) {
 		int ret = mkdir(path_, 0755);
 		if(ret < 0) {

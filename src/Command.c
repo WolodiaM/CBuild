@@ -43,7 +43,7 @@ CBUILDDEF cbuild_sb_t cbuild_cmd_to_sb(cbuild_cmd_t cmd) {
 	}
 	return sb;
 }
-#if defined(CBUILD_API_POSIX) || defined(CBUILD_API_STRICT_POSIX)
+#if defined(CBUILD_API_POSIX)
 	// We needs opts here, because I dont want to bloat function signature when I will add more call-level flags
 	CBUILDDEF cbuild_proc_t __cbuild_cmd_run_opt(cbuild_cmd_t* cmd,
 		struct cbuild_cmd_opts_t* opts, cbuild_fd_t fdstdin, 
