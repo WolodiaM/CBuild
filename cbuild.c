@@ -33,7 +33,7 @@
 #include "cbuild.split.h"
 #include "framework.h"
 // Log messages
-const char* __cbuild_log_level_names[] = {
+const char* g_cbuild_log_level_names[] = {
 	[TEST_LOG_FAILED] = CBUILD_TERM_FG(CBUILD_TERM_RED)"[FAILED]"CBUILD_TERM_RESET" ",
 	[TEST_LOG_SUCCESS] = CBUILD_TERM_FG(CBUILD_TERM_GREEN)"[SUCCESS]"CBUILD_TERM_RESET" ",
 	[TEST_LOG_START] = CBUILD_TERM_FG(CBUILD_TERM_MAGENTA)"[START]"CBUILD_TERM_RESET,

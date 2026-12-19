@@ -112,7 +112,7 @@ CBUILDDEF void __cbuild_selfrebuild(int argc, char** argv,
 /// This function receives command before files are appended and can modify it.
 typedef void (*cbuild_selfrebuild_hook_t)(cbuild_cmd_t* cmd);
 /// This function is called by default [`__cbuild_selfrebuild`](DOC:__cbuild_selfrebuild)
-extern cbuild_selfrebuild_hook_t cbuild_selfrebuild_hook;
+extern cbuild_selfrebuild_hook_t g_cbuild_selfrebuild_hook;
 /// Compare mtime of 2 files.
 /// Same check as done by `make`.
 ///

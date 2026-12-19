@@ -28,30 +28,31 @@ struct __cbuild_flag_context_t {
 	cbuild_arglist_t pargs;
 	struct __cbuild_flags_t flags;
 };
-struct __cbuild_flag_context_t __cbuild_flag_context = {0};
+// Read only after init - thread safe after init. 
+struct __cbuild_flag_context_t g_cbuild_flag_context = {0};
 CBUILDDEF void cbuild_flag_new_opt(const char* option, struct cbuild_flag_new_opts_t opts) {
-	cbuild_span_foreach(&__cbuild_flag_context.flags, flag) {
+	cbuild_span_foreach(&g_cbuild_flag_context.flags, flag) {
 		if (strcmp(flag->option, option) == 0) return;
 	}
 	struct __cbuild_flag_t flag = {0};
 	flag.option = option;
 	flag.spec = opts;
-	cbuild_da_append(&__cbuild_flag_context.flags, flag);
+	cbuild_da_append(&g_cbuild_flag_context.flags, flag);
 }
 CBUILDDEF void cbuild_flag_set_option(enum cbuild_flag_options_t option, ...) {
 	va_list args;
 	va_start(args, option);
 	switch (option) {
 	case CBUILD_FLAG_PASS_SEPARATOR: {
-		__cbuild_flag_context.pass_separator = true;
+		g_cbuild_flag_context.pass_separator = true;
 	} break;
 	case CBUILD_FLAG_HELP_HOOK: {
 		cbuild_flag_print_func_t f = va_arg(args,cbuild_flag_print_func_t);
-		__cbuild_flag_context.help = f;
+		g_cbuild_flag_context.help = f;
 	} break;
 	case CBUILD_FLAG_VERSION_HOOK: {
 		cbuild_flag_print_func_t f = va_arg(args,cbuild_flag_print_func_t);
-		__cbuild_flag_context.version = f;
+		g_cbuild_flag_context.version = f;
 	} break;
 	}
 	va_end(args);
@@ -103,7 +104,7 @@ CBUILDDEF void __cbuild_flag_version(const char* name) {
 	__CBUILD_PRINTF("%s - v1.0\n", name);
 }
 CBUILDDEF struct __cbuild_flag_t* __cbuild_flag_lookup_flag(const char* name) {
-	cbuild_span_foreach(&__cbuild_flag_context.flags, flag) {
+	cbuild_span_foreach(&g_cbuild_flag_context.flags, flag) {
 		if (strcmp(flag->option, name) == 0) {
 			return flag;
 		}
@@ -111,7 +112,7 @@ CBUILDDEF struct __cbuild_flag_t* __cbuild_flag_lookup_flag(const char* name) {
 	return NULL;
 }
 CBUILDDEF struct __cbuild_flag_t* __cbuild_flag_lookup_sflag(char name) {
-	cbuild_span_foreach(&__cbuild_flag_context.flags, flag) {
+	cbuild_span_foreach(&g_cbuild_flag_context.flags, flag) {
 		if (flag->spec.short_option == name) {
 			return flag;
 		}
@@ -151,7 +152,7 @@ CBUILDDEF void __cbuild_flag_parse_arguments(struct __cbuild_flag_t* flag,
 			
 			"Too many arguments for flag --%s, %d provided but %d expected.",
 			flag->option, found, flag->spec.num_arguments);
-		__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+		g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 		exit(1);
 	}
 	// Less arguments found
@@ -159,7 +160,7 @@ CBUILDDEF void __cbuild_flag_parse_arguments(struct __cbuild_flag_t* flag,
 		cbuild_log_error(
 			"Too few arguments for flag --%s, %d provided but %d expected.",
 			flag->option, found, flag->spec.num_arguments);
-		__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+		g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 		exit(1);
 	}
 }
@@ -169,25 +170,25 @@ CBUILDDEF void cbuild_flag_parse_opt(int argc, char** argv,
 	cbuild_flag_new("help", .short_option = 'h', .desc = "Print this message.");
 	cbuild_flag_new("version", .short_option = 'v',
 		.desc = "Print version information.");
-	if (__cbuild_flag_context.help == NULL) {
+	if (g_cbuild_flag_context.help == NULL) {
 		cbuild_flag_set_option(CBUILD_FLAG_HELP_HOOK, __cbuild_flag_help);
 	}
-	if (__cbuild_flag_context.version == NULL) {
+	if (g_cbuild_flag_context.version == NULL) {
 		cbuild_flag_set_option(CBUILD_FLAG_VERSION_HOOK, __cbuild_flag_version);
 	}
 	// Parse flags
-	if (!options.keep_argv0) __cbuild_flag_context.app_name = argv[0];
-	if (options.reset_pargs) __cbuild_flag_context.pargs.size = 0;
+	if (!options.keep_argv0) g_cbuild_flag_context.app_name = argv[0];
+	if (options.reset_pargs) g_cbuild_flag_context.pargs.size = 0;
 	bool parse_flags = true;
 	int parser = 1;
 	while (parser < argc) {
 		char* arg = argv[parser++];
 		if (!parse_flags) { // Parser is inhibited
-			cbuild_da_append(&__cbuild_flag_context.pargs, arg);
+			cbuild_da_append(&g_cbuild_flag_context.pargs, arg);
 		} else if (strcmp(arg, "--") == 0) { // Special case - '--'
 			parse_flags = false;
-			if (__cbuild_flag_context.pass_separator) {
-				cbuild_da_append(&__cbuild_flag_context.pargs, arg);
+			if (g_cbuild_flag_context.pass_separator) {
+				cbuild_da_append(&g_cbuild_flag_context.pargs, arg);
 			}
 		} else if (arg[0] == '-' && arg[1] == '-') { // Long option flag
 			arg += 2;
@@ -197,32 +198,32 @@ CBUILDDEF void cbuild_flag_parse_opt(int argc, char** argv,
 				struct __cbuild_flag_t* flag = __cbuild_flag_lookup_flag(arg);
 				if (flag == NULL) {
 					cbuild_log_error("Invalid flag specified: --%s", arg);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 					continue;
 				}
 				if (flag->found && !flag->spec.repeat) {
 					cbuild_log_error("Flag --%s does not support being repeated.", arg);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 				}
 				flag->found = true;
 				if (flag->spec.terminator != NULL) {
 					cbuild_log_error(
 						"Terminated list can not take arguments with \"--%s=argument\".", arg);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 				} else if (flag->spec.num_arguments == 0) {
 					cbuild_log_error(
 						"Too many arguments for flag --%s, 1 provided but %d expected.",
 						arg, flag->spec.num_arguments);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 				} else if (flag->spec.num_arguments > 1) {
 					cbuild_log_error(
 						"Too few arguments for flag --%s, 1 provided but %d expected.",
 						arg, flag->spec.num_arguments);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 				}
 				cbuild_da_append(&flag->args, equal + 1);
@@ -231,13 +232,13 @@ CBUILDDEF void cbuild_flag_parse_opt(int argc, char** argv,
 				struct __cbuild_flag_t* flag = __cbuild_flag_lookup_flag(arg);
 				if (flag == NULL) {
 					cbuild_log_error("Invalid flag specified: --%s.", arg);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 					continue;
 				}
 				if (flag->found && !flag->spec.repeat) {
 					cbuild_log_error("Flag --%s does not support being repeated.", arg);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 				}
 				flag->found = true;
@@ -252,13 +253,13 @@ CBUILDDEF void cbuild_flag_parse_opt(int argc, char** argv,
 				struct __cbuild_flag_t* flag = __cbuild_flag_lookup_sflag(arg[i]);
 				if (flag == NULL) {
 					cbuild_log_error("Invalid flag specified: -%c.", arg[i]);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 					continue;
 				}
 				if (flag->found && !flag->spec.repeat) {
 					cbuild_log_error("Flag -%c does not support being repeated.", arg[i]);
-					__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+					g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 					exit(1);
 				}
 				flag->found = true;
@@ -267,19 +268,19 @@ CBUILDDEF void cbuild_flag_parse_opt(int argc, char** argv,
 						if (flag->spec.terminator != NULL) {
 							cbuild_log_error(
 								"Terminated list can not take arguments with \"-%c=argument\".", arg[i]);
-							__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+							g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 							exit(1);
 						} else if (flag->spec.num_arguments == 0) {
 							cbuild_log_error(
 								"Too many arguments for flag -%c, 1 provided but %d expected.",
 								arg[i], flag->spec.num_arguments);
-							__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+							g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 							exit(1);
 						} else if (flag->spec.num_arguments > 1) {
 							cbuild_log_error(
 								"Too few arguments for flag -%c, 1 provided but %d expected.",
 								arg[i], flag->spec.num_arguments);
-							__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+							g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 							exit(1);
 						}
 						cbuild_da_append(&flag->args, equal + 1);
@@ -291,7 +292,7 @@ CBUILDDEF void cbuild_flag_parse_opt(int argc, char** argv,
 						cbuild_log_error(
 							"Too few arguments for flag -%c, 1 provided but %d expected.",
 							arg[i], flag->spec.num_arguments);
-						__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+						g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 						exit(1);
 					}
 				}
@@ -299,16 +300,16 @@ CBUILDDEF void cbuild_flag_parse_opt(int argc, char** argv,
 			if (equal != NULL) *equal = '=';
 		} else { // Positional argument
 			if (options.subcommands) parse_flags = false;
-			cbuild_da_append(&__cbuild_flag_context.pargs, arg);
+			cbuild_da_append(&g_cbuild_flag_context.pargs, arg);
 		}
 	}
 	// Check built-in flags
 	if (cbuild_flag_get_flag("help")) {
-		__cbuild_flag_context.help(__cbuild_flag_context.app_name);
+		g_cbuild_flag_context.help(g_cbuild_flag_context.app_name);
 		exit(0);
 	}
 	if (cbuild_flag_get_flag("version")) {
-		__cbuild_flag_context.version(__cbuild_flag_context.app_name);
+		g_cbuild_flag_context.version(g_cbuild_flag_context.app_name);
 		exit(0);
 	}
 }
@@ -358,7 +359,7 @@ CBUILDDEF char* __cbuild_flag_fmt_flag(struct __cbuild_flag_t* flag, int len) {
 CBUILDDEF void cbuild_flag_print_help(void) {
 	// Measure size of flag name column
 	int name_len = 0;
-	cbuild_span_foreach(&__cbuild_flag_context.flags, flag) {
+	cbuild_span_foreach(&g_cbuild_flag_context.flags, flag) {
 		int flag_len = 3; // '--' and space after it.
 		if (flag->spec.short_option != '\0') flag_len += 4;
 		flag_len += (int)strlen(flag->option);
@@ -379,7 +380,7 @@ CBUILDDEF void cbuild_flag_print_help(void) {
 	// Print ungrouped arguments and collect list of groups
 	cbuild_arglist_t groups = {0};
 	__CBUILD_PRINT("Flags:\n");
-	cbuild_span_foreach(&__cbuild_flag_context.flags, flag) {
+	cbuild_span_foreach(&g_cbuild_flag_context.flags, flag) {
 		if (flag->spec.group == NULL) {
 			char* desc = __cbuild_flag_fmt_flag(flag, name_len);
 			__CBUILD_PRINT(desc);
@@ -398,7 +399,7 @@ CBUILDDEF void cbuild_flag_print_help(void) {
 	// Print all grouped flags
 	cbuild_span_foreach(&groups, group) {
 		__CBUILD_PRINTF("%s\n", *group);
-		cbuild_span_foreach(&__cbuild_flag_context.flags, flag) {
+		cbuild_span_foreach(&g_cbuild_flag_context.flags, flag) {
 			if (flag->spec.group) {
 				if (strcmp(flag->spec.group, *group) == 0) {
 					char* desc = __cbuild_flag_fmt_flag(flag, name_len);
@@ -411,7 +412,7 @@ CBUILDDEF void cbuild_flag_print_help(void) {
 	cbuild_da_clear(&groups);
 }
 CBUILDDEF cbuild_arglist_t* cbuild_flag_get_pargs(void) {
-	return &__cbuild_flag_context.pargs;
+	return &g_cbuild_flag_context.pargs;
 }
 CBUILDDEF cbuild_arglist_t* cbuild_flag_get_flag(const char* opt) {
 	struct __cbuild_flag_t* flag = __cbuild_flag_lookup_flag(opt);
@@ -420,5 +421,5 @@ CBUILDDEF cbuild_arglist_t* cbuild_flag_get_flag(const char* opt) {
 	return &flag->args;
 }
 CBUILDDEF const char* cbuild_flag_app_name(void) {
-	return __cbuild_flag_context.app_name;
+	return g_cbuild_flag_context.app_name;
 }

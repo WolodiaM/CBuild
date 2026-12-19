@@ -17,7 +17,7 @@ CBUILDDEF void __cbuild_int_compile_mark_exec(const char* file);
 		}
 	}
 #endif // CBUILD_API_*
-void (*cbuild_selfrebuild_hook)(cbuild_cmd_t* cmd) = NULL;
+void (*g_cbuild_selfrebuild_hook)(cbuild_cmd_t* cmd) = NULL;
 CBUILDDEF void __cbuild_selfrebuild(int argc, char** argv,
 	const char* argv0_path, cbuild_cmd_t files) {
 	// Prepare paths
@@ -51,8 +51,8 @@ CBUILDDEF void __cbuild_selfrebuild(int argc, char** argv,
 	// Actual rebuild
 	cbuild_cmd_t cmd = {0};
 	cbuild_da_append_many(&cmd, CBUILD_CC, CBUILD_SELFREBUILD_ARGS);
-	if(cbuild_selfrebuild_hook != NULL) {
-		cbuild_selfrebuild_hook(&cmd);
+	if(g_cbuild_selfrebuild_hook != NULL) {
+		g_cbuild_selfrebuild_hook(&cmd);
 	}
 	cbuild_da_append_many(&cmd, "-o", output, source);
 	if(!cbuild_cmd_run(&cmd)) {

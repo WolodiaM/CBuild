@@ -14,9 +14,11 @@
 	/// This 4 levels should be present in you implementation of this enum, because
 	/// they are used by CBuild itself.
 	///
-	/// You would also need to provide `const char* __cbuild_log_level_names[]`.
+	/// You would also need to provide `const char* g_cbuild_log_level_names[]`.
 	/// This array is used by default handler to format names of log levels.
 	/// Level is used as index and value is treated as a c-string.
+	///
+	/// Read only constant - thread safe already
 	typedef enum {
 		CBUILD_LOG_ERROR   = 1,
 		CBUILD_LOG_WARN    = 2,
@@ -25,6 +27,7 @@
 	} cbuild_log_level_t;
 #else
 	#include CBUILD_LOG_CUSTOM_LEVELS
+	// Read only constant - thread safe already
 	typedef enum cbuild_custom_log_level_t cbuild_log_level_t;
 #endif // CBUILD_LOG_CUSTOM_LEVELS
 
