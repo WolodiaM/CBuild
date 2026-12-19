@@ -284,7 +284,7 @@ has_digit:
 	// Actually parse number
 	while (sv->size > 0) {
 		// Any error here just stops parsing a number.
-		char c = sv->data[0];
+		unsigned char c = (unsigned char)sv->data[0];
 		// ASCII less than '0' - NaN
 		if (c < '0') break;
 		// Check if digit - if so, parse as such.
