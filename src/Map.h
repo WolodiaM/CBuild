@@ -289,7 +289,7 @@ typedef enum cbuild_map_tombstone_t {
 	} while(0)
 
 //! # This library provides some default hash functions. You can configure
-//! default one using macro [`CBUILD_MAP_DEFALT_HASH`](DOC:CBUILD_MAP_DEFAULT_HASH).
+//! default one using macro [`CBUILD_MAP_DEFAULT_HASH`](DOC:CBUILD_MAP_DEFAULT_HASH).
 
 /// [DJB2 hash](http://www.cse.yorku.ca/~oz/hash.html#djb2).
 CBUILDDEF size_t cbuild_map_hash_djb2(const void* data, size_t len);
@@ -299,6 +299,21 @@ CBUILDDEF size_t cbuild_map_hash_fnv1(const void* data, size_t len);
 CBUILDDEF size_t cbuild_map_hash_fnv1a(const void* data, size_t len);
 /// [SDBM](http://www.cse.yorku.ca/~oz/hash.html#sdbm).
 CBUILDDEF size_t cbuild_map_hash_sdbm(const void* data, size_t len);
+/// [DJB2 hash](http://www.cse.yorku.ca/~oz/hash.html#djb2) + 
+/// [Splitmix64](https://rosettacode.org/wiki/Pseudo-random_numbers/Splitmix64).
+CBUILDDEF size_t cbuild_map_hash_djb2_mix(const void* data, size_t len);
+/// [FNV1a](http://www.isthe.com/chongo/tech/comp/fnv/index.html) + 
+/// [Splitmix64](https://rosettacode.org/wiki/Pseudo-random_numbers/Splitmix64).
+CBUILDDEF size_t cbuild_map_hash_fnv1_mix(const void* data, size_t len);
+/// [FNV1](http://www.isthe.com/chongo/tech/comp/fnv/index.html) + 
+/// [Splitmix64](https://rosettacode.org/wiki/Pseudo-random_numbers/Splitmix64).
+CBUILDDEF size_t cbuild_map_hash_fnv1a_mix(const void* data, size_t len);
+/// [SDBM](http://www.cse.yorku.ca/~oz/hash.html#sdbm) + 
+/// [Splitmix64](https://rosettacode.org/wiki/Pseudo-random_numbers/Splitmix64).
+CBUILDDEF size_t cbuild_map_hash_sdbm_mix(const void* data, size_t len);
+/// [Splitmix64](https://rosettacode.org/wiki/Pseudo-random_numbers/Splitmix64).
+/// Not a hash, but could be used to get more randomness in low-order bits.
+CBUILDDEF size_t cbuild_map_splitmix64(size_t val);
 
 //! # Internal functions [line:cbuild-map-internal]
 

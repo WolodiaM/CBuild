@@ -69,7 +69,7 @@
 	/// It can be overridden at runtime for specific map instance. 
 	/// :::
 	///
-	#define CBUILD_MAP_DEFAULT_HASH cbuild_map_hash_djb2
+	#define CBUILD_MAP_DEFAULT_HASH cbuild_map_hash_djb2_mix
 #endif // CBUILD_MAP_DEFAULT_HASH
 #ifndef CBUILDDEF
 	/// This is prepended to all cbuild's functions. Can be set to eg. `static inline`

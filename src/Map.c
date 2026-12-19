@@ -59,11 +59,7 @@ CBUILDDEF bool __cbuild_map_sb_keycmp(const void* map,
 }
 CBUILDDEF size_t __cbuild_map_step(size_t prev) {
 	// Splitmix64 with added  '| 1'.
-	prev += (uint64_t)0x9e3779b97f4a7c15;
-	uint64_t z = prev;
-	z = (z ^ (z >> 30)) * (uint64_t)0xbf58476d1ce4e5b9;
-	z = (z ^ (z >> 27)) * (uint64_t)0x94d049bb133111eb;
-	return (z ^ (z >> 31)) | 1;
+	return cbuild_map_splitmix64(prev) | 1;
 }
 CBUILDDEF size_t cbuild_map_hash_djb2(const void* data, size_t len) {
 	const uint8_t* ucPtr = data;
@@ -98,4 +94,27 @@ CBUILDDEF size_t cbuild_map_hash_sdbm(void const *data, size_t len) {
 		hash = bytes[i] + (hash << 6) + (hash << 16) - hash;
 	}
 	return hash;
+}
+CBUILDDEF size_t cbuild_map_hash_djb2_mix(const void* data, size_t len) {
+	size_t hash = cbuild_map_hash_djb2(data, len);
+	return cbuild_map_splitmix64(hash);
+}
+CBUILDDEF size_t cbuild_map_hash_fnv1_mix(const void* data, size_t len) {
+	size_t hash = cbuild_map_hash_fnv1(data, len);
+	return cbuild_map_splitmix64(hash);
+}
+CBUILDDEF size_t cbuild_map_hash_fnv1a_mix(const void* data, size_t len) {
+	size_t hash = cbuild_map_hash_fnv1a(data, len);
+	return cbuild_map_splitmix64(hash);
+}
+CBUILDDEF size_t cbuild_map_hash_sdbm_mix(const void* data, size_t len) {
+	size_t hash = cbuild_map_hash_sdbm(data, len);
+	return cbuild_map_splitmix64(hash);
+}
+CBUILDDEF size_t cbuild_map_splitmix64(size_t val) {
+	val += (uint64_t)0x9e3779b97f4a7c15;
+	uint64_t z = val;
+	z = (z ^ (z >> 30)) * (uint64_t)0xbf58476d1ce4e5b9;
+	z = (z ^ (z >> 27)) * (uint64_t)0x94d049bb133111eb;
+	return z ^ (z >> 31);
 }
